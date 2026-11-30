@@ -1,9 +1,11 @@
 """Build the static spectator site and replay files for Cloudflare Pages."""
 
+from base64 import b64decode
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -14,13 +16,25 @@ from .spectator import ASSETS, PLAY_RESULTS, UI, case_catalog, find_matches, nex
 OUTPUT = UI / "dist" / "pages"
 
 
-def write_json(path: Path, data: object) -> None:
-    with path.open("w", encoding="utf-8") as stream:
-        json.dump(data, stream, ensure_ascii=False, separators=(",", ":"))
+def write_json(path: Path, data: object, *, images: Path | None = None) -> None:
+    content = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    if images is not None:
+        def image_url(match: re.Match) -> str:
+            image = b64decode(match[1], validate=True)
+            asset = images / f"{sha256(image).hexdigest()}.png"
+            if not asset.exists():
+                asset.write_bytes(image)
+            return f"/replays/images/{asset.name}"
+
+        # Images also occur inside JSON-encoded event content and translations.
+        content = re.sub(r"data:image/png;base64,([A-Za-z0-9+/]+={0,2})", image_url, content)
+    path.write_text(content, encoding="utf-8")
 
 
 def write_replays(replay_dir: Path) -> None:
     replay_dir.mkdir()
+    images = replay_dir / "images"
+    images.mkdir()
     write_json(replay_dir / "cases.json", case_catalog(PLAY_RESULTS))
     logs = find_matches(PLAY_RESULTS)
     for run_id, log in logs.items():
@@ -30,7 +44,7 @@ def write_replays(replay_dir: Path) -> None:
             match = read_match(log, language=language)
             if match.get("format") == "match" and match["complete"]:
                 match["next_match"] = next_match(PLAY_RESULTS, logs, run_id)
-            write_json(run_dir / f"{language}.json", match)
+            write_json(run_dir / f"{language}.json", match, images=images)
 
 
 def main() -> None:
