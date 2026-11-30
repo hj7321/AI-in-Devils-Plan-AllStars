@@ -321,7 +321,7 @@ export function FinalRecords({state, replay}) {
     <TabList role="tablist" aria-label={tr("기록 종류", "Log categories")} size="sm" value={tab} onChange={setTab} hasDivider>
       <Tab id="match-all" value="all" label={tr("참가자 기록", "Player records")} panelId="final-record-panel" />
       <Tab id="match-strategy" value="strategy" label={tr("전략 메모", "Strategy notes")} panelId="final-record-panel" />
-    </TabList><div id="final-record-panel" role="tabpanel" aria-labelledby={`match-${tab}`}>
+    </TabList><div id="final-record-panel" role="tabpanel" tabIndex={0} aria-labelledby={`match-${tab}`}>
       <MatchFeed events={events.slice(-100)} onSeek={replay.seek} unit="번째 기록" emptyText={tab === "strategy" ? tr("이 시점에 볼 수 있는 전략 메모가 없어요.", "No strategy notes are visible at this point.") : undefined} />
     </div>
   </section>;
@@ -342,7 +342,7 @@ export function FinalInformation({state, replay}) {
       <Tab id="final-rounds" value="rounds" label={tr("라운드", "Rounds")} panelId="final-history-panel" />
       <Tab id="final-boards" value="boards" label={tr("수·연결·추측", "Moves, paths, guesses")} panelId="final-history-panel" />
     </TabList>
-    <div id="final-history-panel" role="tabpanel" aria-labelledby={`final-${tab}`}>
+    <div id="final-history-panel" role="tabpanel" tabIndex={0} aria-labelledby={`final-${tab}`}>
       <FinalHistoryList rows={rows} replay={replay} />
     </div>
   </aside>;
