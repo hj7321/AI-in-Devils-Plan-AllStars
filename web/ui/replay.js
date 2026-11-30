@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import {en, language, tr} from "./locale.js";
 
 export const phaseNames = {
+  janggi_penalty: tr("시간 초과 대리 이동", "Timeout delegated move"), link_first: tr("선후공 선택", "Choose first or second"), link_prove: tr("컬러 링크 증명", "Color Link proof"), janggi_order: tr("장기 카드 순서", "Janggi card order"), janggi_move: tr("장기 말 이동", "Janggi move"), link_place: tr("컬러 링크 배치", "Color Link placement"), link_proof: tr("컬러 링크 증명", "Color Link proof"), signal_secret: tr("비밀 수식 설정", "Set secret equation"), signal_guess: tr("수식 추측", "Equation guess"),
   flag_memorize: tr("국기 기억 메모", "Flag memory note"), flag_answer: tr("기억한 국기 선택", "Choose remembered flags"), rect_think: tr("네모 세기 추리", "Rectangle Counting deduction"), rect_answer: tr("네모 개수 제출", "Submit the rectangle count"), gomoku_select: tr("세 교점 선택", "Choose three intersections"), gomoku_bid: tr("비공개 포인트 입찰", "Sealed point bids"),
   grad_prepare: tr("비공개 배치", "Private number layout"), grad_choose: tr("통 선택", "Choose a cup"),
   hit_interest: tr("공공·개인 이익 선택", "Public or self interest"), hit_reveal: tr("첫 공개 카드 선택", "Choose the opening card"),

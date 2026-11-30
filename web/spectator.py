@@ -41,7 +41,7 @@ EVENT_TYPES = {
     "grass_tile", "grass_choices", "grass_obstacle", "grass_placement", "grass_bonus",
 }
 EVENT_FIELDS = ("msg_type", "agent_name", "content", "visible_to")
-CASE_STAGES = ("1일차 메인 매치", "1일차 감옥 매치", "2일차 메인 매치", "2일차 감옥 매치", "3일차 메인 매치", "3일차 감옥 매치", "4일차 메인 매치", "4일차 감옥 매치", "5일차 메인 매치", "5일차 감옥 매치", "6일차 메인 매치", "6일차 감옥 매치")
+CASE_STAGES = ("1일차 메인 매치", "1일차 감옥 매치", "2일차 메인 매치", "2일차 감옥 매치", "3일차 메인 매치", "3일차 감옥 매치", "4일차 메인 매치", "4일차 감옥 매치", "5일차 메인 매치", "5일차 감옥 매치", "6일차 메인 매치", "6일차 감옥 매치", "7일차 결승 1경기", "7일차 결승 2경기", "7일차 결승 3경기")
 EXILE_GAMES = (FIRST_EXILE, SECOND_EXILE, THIRD_EXILE, FOURTH_EXILE, FIFTH_EXILE,
                SIXTH_EXILE, SEVENTH_EXILE, EIGHTH_EXILE)
 
@@ -207,13 +207,17 @@ def case_catalog(root: Path) -> list[dict]:
     by_path = {path: run_id for run_id, (path, _, _, _) in records.items()}
     children: dict[str, list[str]] = {}
     earlier_main: dict[str, str | None] = {}
+    dual_sources = {*CASE_STAGES[2:12:2], CASE_STAGES[12]}
 
     def source_run(source: object) -> str | None:
         return next((by_path[path] for path in source_paths(root, source) if path in by_path), None)
 
     for run_id, (_, header, _, _) in records.items():
         main = source_run(header.get("from_main"))
-        if header["game"].split(" · ", 1)[0] in CASE_STAGES[2::2]:
+        stage = header["game"].split(" · ", 1)[0]
+        if stage in CASE_STAGES[13:]:
+            parent = source_run(header.get("from_match"))
+        elif stage in dual_sources:
             earlier_main[run_id] = main
             parent = source_run(header.get("from_prison"))
         else:
@@ -240,7 +244,7 @@ def case_catalog(root: Path) -> list[dict]:
         next_stage = CASE_STAGES[stage + 1]
         branches = (chain(child, stage + 1, run_id) for child in children.get(run_id, [])
                     if records[child][1]["game"].split(" · ", 1)[0] == next_stage
-                    and (stage % 2 == 0 or earlier_main.get(child) == previous))
+                    and (next_stage not in dual_sources or earlier_main.get(child) == previous))
         path.extend(max(branches, key=lambda branch: (len(branch), sum(match["status"] == "complete" for match in branch)),
                         default=[]))
         return path
@@ -303,8 +307,8 @@ def next_match(root: Path, logs: dict[str, Path], run_id: str) -> dict | None:
             continue
         if header["game"] in EXILE_GAMES:
             continue
-        # A main match after a prison match records both sources. Continue from the prison match.
-        previous = header.get("from_prison") or header.get("from_main")
+        # Later final games follow one match; a new main follows the prison source.
+        previous = header.get("from_match") or header.get("from_prison") or header.get("from_main")
         if current in source_paths(root, previous):
             return {"id": candidate, "game": header["game"]}
     return None
@@ -555,6 +559,7 @@ def read_match(log: Path, *, language: str = "ko") -> dict:
             "image_model": header.get("image_model"),
             "image_model_overrides": header.get("image_model_overrides"),
             "image_effort_overrides": header.get("image_effort_overrides"),
+            **({"final_scores": header["final_scores"]} if "final_scores" in header else {}),
             "board": PARK_ROWS if game.endswith(" · 양자택일") else None,
             "complete": complete, "interrupted": interrupted, "model_calls": last.get("model_calls"), "steps": steps,
             **translated,

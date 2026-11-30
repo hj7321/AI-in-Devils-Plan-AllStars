@@ -11,7 +11,7 @@ from .spectator import CASE_STAGES, EVENT_FIELDS, EXILE_GAMES, exile_sources, so
 from .translate_events import translation_rows
 
 
-STAGES = ("day1-main", "day1-prison", "day2-main", "day2-prison", "day3-main", "day3-prison", "day4-main", "day4-prison", "day5-main", "day5-prison", "day6-main", "day6-prison")
+STAGES = ("day1-main", "day1-prison", "day2-main", "day2-prison", "day3-main", "day3-prison", "day4-main", "day4-prison", "day5-main", "day5-prison", "day6-main", "day6-prison", "final1", "final2", "final3")
 PREDECESSORS = (
     {},
     {"from_main": 0},
@@ -25,12 +25,15 @@ PREDECESSORS = (
     {"from_main": 8},
     {"from_main": 8, "from_prison": 9},
     {"from_main": 10},
+    {"from_main": 10, "from_prison": 11},
+    {"from_match": 12},
+    {"from_match": 13},
 )
 HEADER_FIELDS = (
     "type", "game", "players", "seed", "pieces", "model", "effort", "provider",
     "model_players", "model_overrides", "image_model", "image_model_overrides", "image_effort_overrides",
     "allow_review", "model_turn_limit",
-    "returnee", "returnee_pieces", "exile_schedule",
+    "returnee", "returnee_pieces", "exile_schedule", "final_scores",
 )
 RESULT_FIELDS = (
     "type", "ranking", "scores", "priority", "grass_placements", "alliance_saved",
@@ -43,7 +46,7 @@ RESULT_FIELDS = (
     "finish_rounds", "round_winners", "questions",
     "finishes", "attempts", "tie_order",
     "chips", "finalists", "interest", "matches",
-    "returnee", "winner", "replays",
+    "returnee", "winner", "replays", "series_complete", "runner_up",
 )
 
 
@@ -70,7 +73,7 @@ def prepare_match(log, game, predecessors, logs, source_root, campaign):
     if not isinstance(header.get("players"), list) or "seed" not in header:
         raise ValueError(f"{log}: missing replay header fields")
     header_out = {field: header[field] for field in HEADER_FIELDS if field in header}
-    for key in ("from_main", "from_prison"):
+    for key in ("from_main", "from_prison", "from_match"):
         if key not in predecessors:
             if key in header:
                 raise ValueError(f"{log}: unexpected {key} link")
