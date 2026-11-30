@@ -9,6 +9,7 @@ export function tr(korean, english) {
 export const siteTitle = tr("AI in 데블스 플랜: 데드 어게인", "AI in The Devil’s Plan: Dead Again");
 
 const gameNames = new Map([
+  ["7일차", "Day 7"], ["7일차 결승 1경기", "Day 7 Final Game 1"], ["7일차 결승 2경기", "Day 7 Final Game 2"], ["7일차 결승 3경기", "Day 7 Final Game 3"], ["7일차 결승전", "Day 7 Final"], ["결승전", "Final"], ["카드 장기", "Card Janggi"], ["컬러 링크", "Color Link"], ["수식 신호등", "Equation Traffic Light"],
   ["1일차", "Day 1"], ["2일차", "Day 2"], ["3일차", "Day 3"], ["4일차", "Day 4"],
   ["1일차 메인 매치", "Day 1 Main Match"], ["1일차 감옥 매치", "Day 1 Prison Match"],
   ["2일차 메인 매치", "Day 2 Main Match"], ["2일차 감옥 매치", "Day 2 Prison Match"],
