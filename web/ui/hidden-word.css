@@ -1,3 +1,4 @@
+.hidden-word-stage, .hidden-word-info { min-width: 0; overflow-wrap: anywhere; }
 .hidden-word-stage { color: #e1e6e9; font-size: 13px; }
 .hidden-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hidden-heading > span { border: 1px solid #8f7955; padding: 3px 6px; color: #ebcf98; background: #40392c; white-space: nowrap; }

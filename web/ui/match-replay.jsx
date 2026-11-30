@@ -1321,7 +1321,8 @@ export function MatchReplay({replay, transport, caseName}) {
   const drawBingoMap = useCallback((canvas) => drawBingoSet(canvas, bingoChoices), [bingoChoices]);
   const choices = useMemo(() => match.board ? choiceResults(state, match.players, view) : [], [state, match, view]);
   const choiceResult = choices.find(({value}) => value === state.choice?.number);
-  const chapterOptions = isFinal ? finalChapterOptions(events, frame) : events.flatMap(({msg_type: type, data}, index) => {
+  const chapterOptions = isFinal ? finalChapterOptions(events, frame) : events.slice(0, frame).flatMap(({msg_type: type, data, visible_to}, index) => {
+    if (view !== "operator" && visible_to !== "all" && !visible_to.includes(view)) return [];
     const lateChapter = ["flag_setup", "flag_phase", "flag_result", "flag_tiebreak", "rect_setup", "rect_question", "rect_round_result", "rect_question_end", "gomoku_setup", "gomoku_game", "gomoku_round", "gomoku_placement", "gomoku_game_result", "gomoku_finish"].includes(type) ? lateExileEventText(type, data) : null;
     const label = lateChapter ?? (type === "rules" ? (index === 0 ? tr("게임 규칙", "Game rules") : ruleHeading(ruleText(data.split("\n", 1)[0]))) : chapters[type]) ??
       (["round", "market", "gem_round"].includes(type) ? roundLabel(data.round) : null) ??
@@ -1382,7 +1383,7 @@ export function MatchReplay({replay, transport, caseName}) {
         {dialogueTabs && <Tab id="match-talk" value="talk" label={tr("대화", "Conversation")} panelId="match-log-panel" />}
         <Tab id="match-strategy" value="strategy" label={tr("전략 메모", "Strategy notes")} panelId="match-log-panel" />
       </TabList>}
-      <div id="match-log-panel" role={logTabs ? "tabpanel" : undefined} aria-labelledby={logTabs ? `match-${tab}` : undefined}>
+      <div id="match-log-panel" className="match-info-scroll" tabIndex={0} role={logTabs ? "tabpanel" : undefined} aria-labelledby={logTabs ? `match-${tab}` : undefined}>
         <MatchFeed events={visible.slice(tab === "all" ? -25 : -160)} onSeek={replay.seek} unit="번째 기록"
           emptyText={tab === "strategy" ? tr("이 시점에 볼 수 있는 전략 메모가 없어요.", "No strategy notes are visible at this point.") : undefined} />
       </div>

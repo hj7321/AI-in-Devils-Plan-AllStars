@@ -149,9 +149,11 @@ export function EquationTowerScene({state, players, selected, onChoose}) {
       </g>}
       {roster.map((player, index) => {
         const x = 295 + (index - (roster.length - 1) / 2) * 145;
-        const active = activePlayer === player;
-        const label = `${player} · ${active ? challenge ? tr("도전 중", "Solving") : verdict ? verdict.success ? tr("도전 성공", "Challenge complete") : tr("도전 실패", "Challenge failed") : tr("버저 입찰", "Buzzer bid") : (state.towerSafe ?? []).includes(player) ? tr("생존 확정", "Safe") : tr("입찰 참가자", "Bidder")}`;
-        return <g key={player} data-player={player} className="tower-player" role="button" tabIndex="0" aria-label={label} aria-pressed={selected === player}
+        const eliminated = state.result?.eliminated?.includes(player);
+        const outcome = state.result ? eliminated ? tr("탈락", "Eliminated") : tr("생존", "Survived") : null;
+        const active = !state.result && activePlayer === player;
+        const label = `${player} · ${outcome ?? (active ? challenge ? tr("도전 중", "Solving") : verdict ? verdict.success ? tr("도전 성공", "Challenge complete") : tr("도전 실패", "Challenge failed") : tr("버저 입찰", "Buzzer bid") : (state.towerSafe ?? []).includes(player) ? tr("생존 확정", "Safe") : tr("입찰 참가자", "Bidder"))}`;
+        return <g key={player} data-player={player} data-status={state.result ? eliminated ? "eliminated" : "safe" : undefined} className="tower-player" role="button" tabIndex="0" aria-label={label} aria-pressed={selected === player}
           onClick={() => onChoose?.(player)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onChoose?.(player); } }}>
           <title>{label}</title>
           <rect x={x - 36} y="384" width="72" height="44" fill={selected === player ? "#4c4851" : "#2c3440"} stroke={active ? "#ffe6a7" : "#505a68"} strokeWidth={active ? 3 : 1} />
@@ -206,7 +208,7 @@ export function EquationTowerInformation({state, replay}) {
       <Tab id="tower-rounds" value="rounds" label={tr("라운드 점수", "Round scores")} panelId="tower-records-panel" />
       <Tab id="tower-moves" value="moves" label={tr("입찰·이동 기록", "Bids and moves")} panelId="tower-records-panel" />
     </TabList>
-    <div id="tower-records-panel" role="tabpanel" aria-labelledby={`tower-${tab}`}>
+    <div id="tower-records-panel" className="match-info-scroll" role="tabpanel" tabIndex={0} aria-labelledby={`tower-${tab}`}>
       {tab === "rounds" ? results.length ? results.map((result, index) => <section key={`${result.step}-${index}`} className="tower-round-result">
         <h3><button type="button" onClick={() => replay.seek(result.step)}>{roundText(result.round)} · {result.player} · {result.success ? tr("성공", "Success") : tr("실패", "Failed")} · {changeText(result.change)}</button></h3>
         {result.expression && <p className="tower-expression">{result.expression} = {result.value ?? "–"}</p>}

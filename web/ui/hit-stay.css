@@ -29,6 +29,7 @@
 .hit-scene-status { margin: 0; padding: 9px 12px; border-top: 2px solid #425063; color: #e8d7b4; font-size: 12px; overflow-wrap: anywhere; }
 .hit-stage, .hit-information { min-width: 0; overflow-wrap: anywhere; }
 .hit-information.caption { display: block; }
+.hit-information [role="tablist"] { max-width: 100%; overflow-x: auto; }
 .hit-stage h2 { margin-top: 0; }
 .hit-stage h3, .hit-information h3 { margin: 10px 0 7px; font-size: 13px; }
 .hit-phase { color: #ecd09a; font-weight: 700; }

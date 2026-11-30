@@ -14,6 +14,13 @@ for (const language of ["ko", "en"]) {
   const bundle = join(directory, `${language}.cjs`);
   await build({stdin: {contents: `import React from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; import {MatchReplay} from './match-replay.jsx'; import {EquationTowerScene, EquationTowerStage, EquationTowerInformation} from './equation-tower.jsx'; export {applyTowerEvent, towerEventText, towerActionText} from './equation-tower.jsx'; export const renderMatch = replay => renderToStaticMarkup(<MatchReplay replay={replay} transport={null}/>); export const render = (state, players) => renderToStaticMarkup(<><EquationTowerScene state={state} players={players} selected="P02" onChoose={()=>{}}/><EquationTowerStage state={state} players={players}/><EquationTowerInformation state={state} replay={{seek:()=>{}}}/></>);`, loader: "jsx", resolveDir: dirname(fileURLToPath(import.meta.url))}, outfile: bundle, bundle: true, platform: "node", format: "cjs", logLevel: "silent", loader: {".css": "empty", ".woff2": "empty", ".md": "text"}, define: {STATIC_REPLAY_BUILD: "false", "process.env.NODE_ENV": '"production"', "globalThis.location": JSON.stringify({search: language === "en" ? "?lang=en" : ""})}});
   api[language] = require(bundle);
+  // Render option labels for chapter privacy checks; Astryx omits its closed popup in server markup.
+  const chapterBundle = join(directory, `${language}-chapters.cjs`);
+  await build({stdin: {contents: `import React from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; import {MatchReplay} from './match-replay.jsx'; export const renderMatch = replay => renderToStaticMarkup(<MatchReplay replay={replay} transport={null}/>);`, loader: "jsx", resolveDir: dirname(fileURLToPath(import.meta.url))}, outfile: chapterBundle, bundle: true, platform: "node", format: "cjs", logLevel: "silent", loader: {".css": "empty", ".woff2": "empty", ".md": "text"}, define: {STATIC_REPLAY_BUILD: "false", "process.env.NODE_ENV": '"production"', "globalThis.location": JSON.stringify({search: language === "en" ? "?lang=en" : ""})}, plugins: [{name: "chapter-options-probe", setup(builder) {
+    builder.onResolve({filter: /^@astryxdesign\/core\/Selector$/}, () => ({path: "selector", namespace: "chapter-probe"}));
+    builder.onLoad({filter: /.*/, namespace: "chapter-probe"}, () => ({resolveDir: dirname(fileURLToPath(import.meta.url)), loader: "js", contents: `import React from 'react'; export const Selector = ({label, options = [], value}) => React.createElement('select', {'aria-label': label, value, onChange: () => {}}, options.map(option => React.createElement('option', {key: option.value, value: option.value}, option.label)));`}));
+  }}]});
+  api[language].renderChapterMatch = require(chapterBundle).renderMatch;
 }
 const players = ["P01", "P02", "P03"];
 const blocks = Object.fromEntries(Array.from({length: 20}, (_, index) => [`b${index}`, {value: index % 7 + 1, operator: index < 4 ? null : "+", label: index < 4 ? String(index + 1) : `+${index % 7 + 1}`} ]));
@@ -34,8 +41,8 @@ function stateAt(events, language = "ko") {
 }
 const start = [["tower_setup", setup], ["tower_problem", problem]];
 const event = (msg_type, data, visible_to = "all", agent_name = "System") => ({events: [{msg_type, content: JSON.stringify(data), visible_to, agent_name}]});
-function renderMatch(steps, {language = "ko", view = "public", frame = steps.length} = {}) {
-  return api[language].renderMatch({id: "tower-demo", match: {game: "5일차 감옥 매치 · 수식의 탑", players, steps}, frame, view, selected: "", choosePlayer: () => {}, chooseView: () => {}, seek: () => {}, mode: "paused"});
+function renderMatch(steps, {language = "ko", view = "public", frame = steps.length, chapterProbe = false} = {}) {
+  return api[language][chapterProbe ? "renderChapterMatch" : "renderMatch"]({id: "tower-demo", match: {game: "5일차 감옥 매치 · 수식의 탑", players, steps}, frame, view, selected: "", choosePlayer: () => {}, chooseView: () => {}, seek: () => {}, mode: "paused"});
 }
 for (const language of ["ko", "en"]) {
   test(`${language}: four towers retain all 20 blocks in bottom-to-top order`, () => {
@@ -139,4 +146,28 @@ test("single stack can hold all 20 blocks and remains in the fixed scene", () =>
   const html = api.en.render(state, players);
   assert.equal((html.match(/data-block=/g) ?? []).length, 20);
   assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+});
+
+for (const language of ["ko", "en"]) test(`${language}: final arena labels override the last bidder and verdict with survival outcomes`, () => {
+  const state = stateAt([...start, ["tower_bid", {round: 1, player: "P02", moves: 2}], ["tower_verdict", verdict]], language);
+  const before = api[language].render(state, players);
+  assert.doesNotMatch(before, /data-status="eliminated"|data-status="safe"/);
+  state.result = {ranking: ["P01", "P03", "P02"], eliminated: ["P02"], survivors: ["P01", "P03"], pieces: {P01: 4, P02: 1, P03: 1}};
+  const html = api[language].render(state, players);
+  const arena = html.slice(0, html.indexOf('class="tower-stage"'));
+  assert.equal((arena.match(/data-status="safe"/g) ?? []).length, 2);
+  assert.equal((arena.match(/data-status="eliminated"/g) ?? []).length, 1);
+  assert.match(arena, language === "ko" ? /aria-label="P02 · 탈락"/ : /aria-label="P02 · Eliminated"/);
+  assert.match(arena, language === "ko" ? /aria-label="P01 · 생존"/ : /aria-label="P01 · Survived"/);
+  assert.doesNotMatch(arena, /aria-label="P02 · (?:버저 입찰|도전 실패|입찰 참가자|Buzzer bid|Challenge failed|Bidder)"/);
+});
+
+for (const language of ["ko", "en"]) test(`${language}: section options cannot reveal a later target before its problem event`, () => {
+  const steps = [event("tower_setup", setup), event("tower_problem", problem), event("tower_problem", {...problem, round: 2, target: "987654321"})];
+  for (const view of ["public", "P01", "P02", "operator"]) for (let frame = 0; frame <= steps.length; frame++) {
+    const html = renderMatch(steps, {language, view, frame, chapterProbe: true});
+    assert.equal(html, renderMatch(steps.slice(0, frame), {language, view, frame, chapterProbe: true}), `${view}, frame ${frame}`);
+    if (frame < steps.length) assert.doesNotMatch(html, /987654321/);
+    else assert.match(html, /<option[^>]+>[^<]*987654321/);
+  }
 });
