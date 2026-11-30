@@ -100,7 +100,6 @@ for (const language of ["ko", "en"]) {
     assert.match(html, /data-link-piece="A"/);
     assert.match(html, /data-link-path="X"/);
     assert.ok(html.indexOf('data-link-path="X"') < html.indexOf('data-link-piece="X"'));
-    assert.match(html, language === "ko" ? /모든 경로 최소 6칸/ : /Every path needs at least six cells/);
     const failed = event("link_proof", {game: 2, round: 1, player: "P02", valid: false, paths: {A: "malformed", B: null}, reason: "invalid_path"});
     assert.doesNotMatch(render([...janggi, ...color, failed], {language}), /data-link-path=/);
   });
@@ -154,11 +153,10 @@ test("reducers copy payloads, clear stale boards/private state between games and
   state.janggiPieces[0].x = 99;
   assert.deepEqual(data, original);
 });
-test("final title and English rules retain best-of-three, private feedback, path length and simulator board provenance", () => {
+test("final title and English rules retain best-of-three, private feedback and path length", () => {
   assert.equal(api.en.gameTitle("7일차 결승전 · FINAL MATCH"), "Day 7 Final · FINAL MATCH");
   assert.match(api.en.rulesSummary("FINAL MATCH · 결승전", ""), /first to win two games/);
   assert.match(api.en.rulesSummary("컬러 링크", ""), /at least six cells/);
-  assert.match(api.en.rulesSummary("컬러 링크", ""), /not been verified against original Netflix broadcast diagrams/);
   assert.match(api.en.rulesSummary("수식 신호등", ""), /feedback remain private/);
 });
 
@@ -200,9 +198,7 @@ for (const language of ["ko", "en"]) test(`${language}: all five viewer-reconstr
     assert.ok(layout.left + layout.width * layout.size < 600);
     assert.ok(layout.top + layout.height * layout.size < 410);
     for (const cell of cells) {const [x, y] = layout.point(cell); assert.ok(x > 20 && x < 620 && y > 40 && y < 420);}
-    assert.match(html, language === "ko" ? new RegExp(`시청자 복원판 ${board.round}`) : new RegExp(`Viewer reconstruction ${board.round}`));
-    assert.match(html, /https:\/\/www.youtube.com\/watch\?v=emmI304L0R8/);
-    assert.match(html, language === "ko" ? /시청자 복원/ : /viewer reconstruction/);
+    assert.match(html, language === "ko" ? new RegExp(`게임판 ${board.round}`) : new RegExp(`Board ${board.round}`));
   }
 });
 

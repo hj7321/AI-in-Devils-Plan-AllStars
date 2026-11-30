@@ -14,7 +14,7 @@ export const finalName = (kind) => ({card_janggi: tr("카드 장기", "Card Jang
 const clone = (value) => structuredClone(value);
 const isPrivate = (state, player, perspective = state.finalPerspective ?? "public") => perspective === "operator" || perspective === player;
 const scoreText = (scores, players) => players.map((player) => `${player} ${scores?.[player] ?? 0}`).join(" : ");
-const linkBoardName = (name) => /^viewer_round_[1-5]$/.test(name) ? tr(`시청자 복원판 ${name.at(-1)}`, `Viewer reconstruction ${name.at(-1)}`) : ({cut_corners: tr("잘린 모서리", "Cut corners"), inner_gate: tr("안쪽 문", "Inner gate"), narrow_center: tr("좁은 중앙", "Narrow center"), four_posts: tr("네 기둥", "Four posts"), broken_edges: tr("끊어진 가장자리", "Broken edges")})[name] ?? name;
+const linkBoardName = (name) => /^viewer_round_[1-5]$/.test(name) ? tr(`게임판 ${name.at(-1)}`, `Board ${name.at(-1)}`) : ({cut_corners: tr("잘린 모서리", "Cut corners"), inner_gate: tr("안쪽 문", "Inner gate"), narrow_center: tr("좁은 중앙", "Narrow center"), four_posts: tr("네 기둥", "Four posts"), broken_edges: tr("끊어진 가장자리", "Broken edges")})[name] ?? name;
 const roundText = (round) => tr(`${round}라운드`, `Round ${round}`);
 const winnerText = (winner) => winner ? tr(`${winner} 승리`, `${winner} wins`) : tr("무승부 · 재경기", "Draw · Replay");
 
@@ -259,23 +259,17 @@ export function FinalScene({state, players, selected, onChoose}) {
 const finalRules = () => tr("두 결승 진출자가 카드 장기, 컬러 링크, 수식 신호등을 차례로 겨룹니다. 세 경기 중 두 경기를 먼저 이기면 우승하며, 피스에 따른 혜택은 없습니다. 카드 장기는 2라운드, 컬러 링크는 3라운드를 먼저 이기면 해당 경기 승리입니다. 수식 신호등은 상대의 9칸 수식을 먼저 맞히면 승리하며, 같은 턴에 함께 맞히면 새 수식으로 재대결합니다.", "The two finalists play Card Janggi, Color Link and Equation Traffic Light in order. The first to win two games is champion, with no benefit from Pieces. Card Janggi requires two round wins; Color Link requires three. In Equation Traffic Light, the first to deduce the opponent’s nine-symbol equation wins; both correct on the same turn starts a fresh duel.");
 export function FinalStage({state, players}) {
   const game = state.finalGame, kind = game?.kind ?? state.initialFinalKind, finish = state.finalFinish;
-  const rounds = state.janggiRound?.round ?? state.linkRound?.round;
   return <div className="final-stage"><h2>{kind ? finalName(kind) : tr("결승전", "FINAL MATCH")}</h2>
     <p className="final-phase" role="status">{currentPhase(state)}</p>
-    <p className="muted">{tr("3전 2선승 · 피스 혜택 없음", "Best of three · No Piece benefit")}</p>
     <Table caption={tr("시리즈 승수", "Series wins")} headers={[tr("참가자", "Player"), tr("경기 승수", "Games won"), tr("현재 라운드 승수", "Current round wins")]} rows={players.map((player) => [player, state.finalScores?.[player] ?? 0, kind === "equation_traffic_light" ? "–" : state.finalRoundScores?.[player] ?? 0])} />
     {finish ? <div className="final-champion" data-champion={finish.winner}><span>{tr("최종 우승", "CHAMPION")}</span><strong>{finish.winner}</strong><span>{tr("준우승", "Runner-up")} · {finish.runner_up}</span><b>{scoreText(finish.scores, players)}</b>
       {(state.finalGame?.game === 2 || (state.finalGames?.length ?? 0) === 2) && <p>{tr("두 경기 선승으로 3경기는 진행하지 않습니다.", "Two wins secured · Game 3 is not played.")}</p>}
-    </div> : game && <div className="final-current"><strong>{finalEventText("final_game", game)}</strong><span>{kind === "equation_traffic_light" ? tr(`대결 ${state.signalDuel ?? 1} · ${state.signalTurn?.turn ?? 0}턴`, `Duel ${state.signalDuel ?? 1} · Turn ${state.signalTurn?.turn ?? 0}`) : rounds ? roundText(rounds) : tr("경기 준비", "Preparing game")}</span>
-      {kind === "card_janggi" && <><span>{tr("2라운드 선승 · 왕 K / 졸 P", "First to two rounds · King K / Pawn P")}</span>{state.janggiTurn && !state.janggiResult && <span>{tr(`${state.janggiTurn.turn}턴 · ${state.janggiTurn.player} 차례`, `Turn ${state.janggiTurn.turn} · ${state.janggiTurn.player} to move`)}</span>}</>}
-      {kind === "color_link" && <><span>{tr("3라운드 선승", "First to three rounds")}</span>{state.linkRound && <span>{state.linkRound.width} × {state.linkRound.height} · {state.linkRound.cells.length}{tr("칸", " playable cells")}</span>}{state.linkTurn && <span>{finalEventText("link_turn", state.linkTurn)}</span>}<span>{tr("모든 색 경로를 겹치지 않게 연결 · 모든 경로 최소 6칸", "Connect every color without overlap · Every path needs at least six cells")}</span></>}
-    </div>}
-    {!state.finalSetup && <p className="final-rules">{finalRules()}</p>}
-    {state.finalSetup && <details className="final-rule-details"><summary>{tr("경기 규칙", "Game rules")}</summary><p>{finalRules()}</p>{kind === "card_janggi" && <p>{tr("쥐: 상하좌우 1칸 · 말: L자 점프 · 원숭이: 모든 방향 1칸 · 코끼리: 대각선 1~2칸, 중간 말 통과 불가 · 기린: 상하좌우 2칸 점프. 왕을 잡거나 내 왕이 상대 본진에 도달하면 승리합니다.", "Rat: one orthogonal cell · Horse: L-shaped jump · Monkey: one cell in any direction · Elephant: one or two diagonal cells, without crossing pieces · Giraffe: jump two orthogonal cells. Capture the enemy king or enter its home with your king.")}</p>}</details>}
+    </div> : null}
     {kind === "card_janggi" && <div className="final-private-orders">{players.filter((player) => isPrivate(state, player) && state.janggiOrders?.[player]).map((player) => <p key={player}>{finalEventText("janggi_order", state.janggiOrders[player])}</p>)}<p className="muted">{tr("공개된 현재 카드로만 이동 · 다음 카드 순서는 비공개", "Move with the current public card · Upcoming order stays private")}</p></div>}
-    {kind === "color_link" && state.linkSetup?.board_pack === "viewer-log-v1" && <p className="final-board-source"><a href="https://www.youtube.com/watch?v=emmI304L0R8" target="_blank" rel="noreferrer">{tr("JH 시청자 복원 영상의 5개 판", "Five boards from JH’s viewer reconstruction")}</a>{tr(" · 해당 복원의 격자·막힌 칸을 재현하며 방송 원본 도면으로 검증된 것은 아닙니다.", " · Grid dimensions and blocked cells match that reconstruction; they are not verified original broadcast diagrams.")}</p>}
     {kind === "color_link" && <div className="final-link-stock" aria-label={tr("남은 색 조각", "Remaining color pieces")}>{Object.entries(state.linkRemaining ?? {}).map(([color, count]) => <span key={color} style={{"--link-color": linkColor(color)}}><b style={{color: color === "X" ? "#fff" : "#14212c"}}>{color}</b> ×{count}</span>)}</div>}
     {kind === "equation_traffic_light" && <p className="muted">{tr("각자 비밀 수식과 내 추측 신호만 확인 · 대결 종료 후 두 수식 공개", "See your own secret and guess feedback · Both secrets reveal when the duel ends")}</p>}
+    {!state.finalSetup && <p className="final-rules">{finalRules()}</p>}
+    {state.finalSetup && <details className="final-rule-details"><summary>{tr("경기 규칙", "Game rules")}</summary><p>{finalRules()}</p>{kind === "card_janggi" && <p>{tr("쥐: 상하좌우 1칸 · 말: L자 점프 · 원숭이: 모든 방향 1칸 · 코끼리: 대각선 1~2칸, 중간 말 통과 불가 · 기린: 상하좌우 2칸 점프. 왕을 잡거나 내 왕이 상대 본진에 도달하면 승리합니다.", "Rat: one orthogonal cell · Horse: L-shaped jump · Monkey: one cell in any direction · Elephant: one or two diagonal cells, without crossing pieces · Giraffe: jump two orthogonal cells. Capture the enemy king or enter its home with your king.")}</p>}</details>}
   </div>;
 }
 

@@ -249,6 +249,7 @@ function rouletteCreditAction(action) {
 function ruleText(content) {
   content = canonicalGameTitle(content);
   if (content.startsWith("보석 암시장")) content = content.replaceAll("회전", "턴");
+  if (content.startsWith("컬러 링크")) content = content.replace(/\n판 자료:[\s\S]*?\n재현 정책:/, "\n재현 정책:");
   return content.replaceAll("경기 규칙", "게임 규칙")
     .replace(/(선택 5 전후로 각각 \d+)라운드 협상/g, "$1턴 협상")
     .replace(/(\d+)인 경기/g, "참가자 $1명")
