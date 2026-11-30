@@ -173,8 +173,28 @@ function PictureZoom({picture, marks, correct, label}) {
 }
 
 function FinalTable({state, players, scores}) {
-  return <Table caption={state.result ? tr("최종 순위", "Final standings") : tr("참가자 점수", "Player scores")} headers={tr(["순위", "참가자", "점수", "상태"], ["Rank", "Player", "Score", "Status"])} rows={(state.result?.ranking ?? players).map((player, index) => [state.result ? index + 1 : "–", player, state.result?.scores?.[player] ?? scores?.[player] ?? 0,
-    state.result?.eliminated?.includes(player) ? tr("탈락", "Eliminated") : state.result?.survivors?.includes(player) ? tr("생존", "Safe") : tr("경기 중", "Playing")])} />;
+  const result = state.result, ranking = result?.ranking ?? players;
+  const overtime = result?.tiebreaks ?? (state.flagResults ?? []).filter((round) => round.overtime);
+  const hasOvertime = overtime.length > 0;
+  return <>
+    {hasOvertime && <p className="flag-overtime-note">{tr(
+      "연장전 점수는 정규 총점에 합산하지 않고 생존·탈락 판정에만 사용합니다. 각 참가자가 마지막으로 치른 연장전 점수를 표시합니다.",
+      "Overtime scores are separate from main totals and decide survival. Each player’s last overtime score and round are shown.",
+    )}</p>}
+    <Table caption={result ? tr("최종 순위", "Final standings") : tr("참가자 점수", "Player scores")}
+      headers={tr(["순위", "참가자", "정규 총점", ...(hasOvertime ? ["연장 판정"] : []), "상태"],
+                  ["Rank", "Player", "Main total", ...(hasOvertime ? ["Overtime"] : []), "Status"])}
+      rows={ranking.map((player) => {
+        const group = result?.ranking_groups?.find((group) => group.includes(player));
+        const rank = result ? ranking.indexOf(group?.[0] ?? player) + 1 : "–";
+        const lastOvertime = overtime.findLast((round) => Object.hasOwn(round.scores ?? {}, player));
+        return [rank, player, result?.scores?.[player] ?? scores?.[player] ?? 0,
+          ...(hasOvertime ? [lastOvertime ? <span className="flag-overtime-score">
+            <strong>{lastOvertime.scores[player]}</strong><small>{roundLabel(lastOvertime.round)}</small>
+          </span> : "–"] : []),
+          result?.eliminated?.includes(player) ? tr("탈락", "Eliminated") : result?.survivors?.includes(player) ? tr("생존", "Safe") : tr("경기 중", "Playing")];
+      })} />
+  </>;
 }
 
 export function FlagsScene({state, players, selected, onChoose}) {
@@ -192,6 +212,7 @@ export function FlagsScene({state, players, selected, onChoose}) {
 export function FlagsStage({state, replay}) {
   const view = flagView(state, replay.match.players, replay.selected, replay.view), phase = state.flagPhase;
   return <div className="late-stage"><h2>{tr("만국기", "Flags")}</h2><p className="late-phase">{state.result ? tr("최종 결과", "Final results") : phase ? `${roundLabel(phase.round)} · ${phaseLabel(phase.stage)}` : tr("게임 규칙", "Game rules")}</p>
+    {state.result && <FinalTable state={state} players={replay.match.players} scores={state.flagTotals} />}
     <p>{tr("국기 10개를 같은 순서로 세 번 봅니다. 그림이 사라진 뒤 25개 중 앞서 관찰한 국기 5개를 고릅니다.", "Study ten flags three times in the same order. After the blank interval, choose the five flags among 25 that appeared earlier.")}</p>
     <p>{tr(`${replay.match.players.length}명 중 상위 ${state.flagSetup?.survivor_count ?? 3}명이 생존합니다.`, `The top ${state.flagSetup?.survivor_count ?? 3} of ${replay.match.players.length} players survive.`)}</p>
     <div className="late-timing"><span>30{tr("초 관찰", "s study")}</span><span>5{tr("초 공백", "s blank")}</span><span>60{tr("초 답안", "s answer")}</span></div>
@@ -199,7 +220,7 @@ export function FlagsStage({state, replay}) {
     {view.owner && view.marks.length > 0 && <p className="late-selection">{view.owner} · {tr("선택 번호", "Selected numbers")} <strong>{numbers(view.marks)}</strong></p>}
     {view.memory && <section className="late-memory"><h3>{tr(`${view.owner}의 비공개 기억 메모`, `${view.owner}’s private memory note`)}</h3><p>{view.memory}</p></section>}
     {state.flagTiebreak && phase?.overtime && <p className="late-timing">{lateExileEventText("flag_tiebreak", state.flagTiebreak)}</p>}
-    <FinalTable state={state} players={replay.match.players} scores={state.flagTotals} />
+    {!state.result && <FinalTable state={state} players={replay.match.players} scores={state.flagTotals} />}
   </div>;
 }
 
@@ -207,7 +228,7 @@ export function FlagsInformation({state, replay}) {
   const [tab, setTab] = useState("rounds");
   return <aside className="caption late-information"><h2>{tr("라운드별 국기 결과", "Flag round results")}</h2><TabList role="tablist" aria-label={tr("만국기 기록", "Flags records")} size="sm" value={tab} onChange={setTab} hasDivider><Tab id="flag-rounds" value="rounds" label={tr("라운드 점수", "Round scores")} panelId="flag-information-panel" /><Tab id="flag-answers" value="answers" label={tr("선택·정답", "Choices and answers")} panelId="flag-information-panel" /></TabList>
     <div id="flag-information-panel" role="tabpanel" aria-labelledby={`flag-${tab}`}>{(state.flagResults ?? []).length ? <ol className="late-history">{state.flagResults.map((result) => <li key={result.round}><button type="button" onClick={() => replay.seek(result.step)}><strong>{roundLabel(result.round)}{result.overtime ? tr(" · 연장", " · Overtime") : ""}</strong><span>{tr("정답 국기", "Correct flags")} · {numbers(result.correct)}</span></button>
-      <Table caption={roundLabel(result.round)} headers={tab === "rounds" ? tr(["참가자", "이번 점수", "누적"], ["Player", "Round", "Total"]) : tr(["참가자", "선택", "맞힌 번호"], ["Player", "Choices", "Correct choices"])} rows={result.players.map((player) => tab === "rounds" ? [player, result.scores[player] ?? 0, result.totals[player] ?? 0] : [player, numbers(result.answers[player]?.marks), numbers(result.answers[player]?.correct)])} /></li>)}</ol> : <p>{tr("라운드가 끝나면 선택과 점수를 공개합니다.", "Choices and scores appear when the round ends.")}</p>}</div></aside>;
+      <Table caption={result.overtime ? tr("연장전 점수 · 정규 총점에 미합산", "Overtime scores · Separate from main totals") : roundLabel(result.round)} headers={tab === "rounds" ? tr(["참가자", "이번 점수", "정규 총점"], ["Player", "Round", "Main total"]) : tr(["참가자", "선택", "맞힌 번호"], ["Player", "Choices", "Correct choices"])} rows={result.players.map((player) => tab === "rounds" ? [player, result.scores[player] ?? 0, result.totals[player] ?? 0] : [player, numbers(result.answers[player]?.marks), numbers(result.answers[player]?.correct)])} /></li>)}</ol> : <p>{tr("라운드가 끝나면 선택과 점수를 공개합니다.", "Choices and scores appear when the round ends.")}</p>}</div></aside>;
 }
 
 function rectStatus(state, player) {

@@ -43,6 +43,21 @@ const gomokuSteps = [gomokuSetup, gameStart(), gomokuRound,
   event("gomoku_bid", {game: 1, round: 1, player: "P02", bids: [112, 223, 334], spent: 669, remaining: 323, carry: 161}, ["P02"], "P02")];
 const placement = event("gomoku_placement", {game: 1, round: 1, selector: "P01", points, owners: ["P01", "P02", "P01"], stones: [{x: 1, y: 1, player: "P01"}, {x: 2, y: 1, player: "P02"}, {x: 3, y: 1, player: "P01"}], winning_lines: {P01: [], P02: []}});
 const gomokuRender = (steps, options) => render(steps, "유배지 매치 8 · 포인트 오목", two, options);
+const flagScoreEvent = (round, scores, totals, overtime = false) => {
+  const players = Object.keys(scores), correct = [2, 4, 6, 8, 10];
+  return event("flag_result", {round, players, overtime, scores, totals, correct, picture: picture(`SCORES-${round}`),
+    answers: Object.fromEntries(players.map((player) => [player, {score: scores[player], correct: correct.slice(0, scores[player]), marks: [...correct.slice(0, scores[player]), ...[1, 3, 5, 7, 9].slice(0, 5 - scores[player])]}]))});
+};
+const equalScores = (score) => Object.fromEntries(four.map((player) => [player, score]));
+const tiedMain = [flagSetup, flagScoreEvent(1, equalScores(5), equalScores(5)), flagScoreEvent(2, equalScores(4), equalScores(9)), flagScoreEvent(3, equalScores(5), equalScores(14))];
+function flagScoreTable(html, language, final = true) {
+  const caption = language === "ko" ? final ? "최종 순위" : "참가자 점수" : final ? "Final standings" : "Player scores";
+  const table = html.match(new RegExp(`<table[^>]*><caption>${caption}</caption>([\\s\\S]*?)</table>`))?.[1];
+  assert.ok(table, `Missing ${caption} table`);
+  const cells = (row) => [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((match) => plainText(match[1]).replace(/\s+/g, " ").trim());
+  const body = table.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? "";
+  return {headers: cells(table.match(/<thead><tr>([\s\S]*?)<\/tr><\/thead>/)?.[1] ?? ""), rows: [...body.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((match) => cells(match[1]))};
+}
 
 test("tables keep distinct row identities for pending ranks, ties and element labels", () => {
   for (const language of ["ko", "en"]) {
@@ -87,6 +102,48 @@ for (const language of ["ko", "en"]) {
     assert.equal((html.match(/data-status="eliminated"/g) ?? []).length, 1);
     assert.equal((html.match(/data-status="safe"/g) ?? []).length, 3);
     assert.match(html, language === "ko" ? /정답 국기/ : /Correct flags/);
+  });
+  test(`${language}: Flags separates tied main totals from the deciding overtime round without adding its points`, () => {
+    const scores = {P01: 5, P02: 5, P03: 5, P04: 4};
+    const overtime = {round: 25, players: four, slots: 3, scores};
+    const steps = [...tiedMain, event("flag_tiebreak", overtime), flagScoreEvent(25, scores, equalScores(14), true), event("match_result", {ranking: four, ranking_groups: [four.slice(0, 3), ["P04"]], scores: equalScores(14), survivors: four.slice(0, 3), eliminated: ["P04"], tiebreaks: [overtime]})];
+    const html = flagRender(steps, {language});
+    const {headers, rows} = flagScoreTable(html, language);
+    assert.ok(html.indexOf(`<caption>${language === "ko" ? "최종 순위" : "Final standings"}</caption>`) < html.indexOf('class="late-timing"'));
+    assert.deepEqual(headers, language === "ko" ? ["순위", "참가자", "정규 총점", "연장 판정", "상태"] : ["Rank", "Player", "Main total", "Overtime", "Status"]);
+    assert.deepEqual(rows.map((row) => row.slice(0, 3)), [["1", "P01", "14"], ["1", "P02", "14"], ["1", "P03", "14"], ["4", "P04", "14"]]);
+    for (let index = 0; index < four.length; index++) {
+      assert.match(rows[index][3], new RegExp(`^${scores[four[index]]}(?:\\s|$)`));
+      assert.match(rows[index][3], language === "ko" ? /25라운드/ : /Round 25/);
+      assert.equal(rows[index][4], language === "ko" ? index === 3 ? "탈락" : "생존" : index === 3 ? "Eliminated" : "Safe");
+    }
+    assert.match(html, language === "ko" ? /연장전 점수는 정규 총점에 합산하지 않고 생존·탈락 판정에만 사용합니다/ : /Overtime scores are separate from main totals and decide survival/);
+    const before = flagScoreTable(flagRender(steps, {language, frame: tiedMain.length}), language, false);
+    assert.doesNotMatch(before.headers.join(" "), /연장 판정|Overtime/);
+    assert.deepEqual(before.rows.map((row) => row.slice(0, 3)), four.map((player) => ["–", player, "14"]));
+    assert.ok(before.rows.every((row) => row.at(-1) === (language === "ko" ? "경기 중" : "Playing")));
+  });
+  test(`${language}: narrowing overtime retains each player's last deciding score, including historical final-only tiebreaks`, () => {
+    const first = {round: 25, players: four, slots: 3, scores: {P01: 5, P02: 4, P03: 4, P04: 4}};
+    const next = {round: 26, players: four.slice(1), slots: 2, scores: {P02: 4, P03: 4, P04: 3}};
+    const final = event("match_result", {ranking: four, ranking_groups: [["P01"], ["P02", "P03"], ["P04"]], scores: equalScores(14), survivors: four.slice(0, 3), eliminated: ["P04"], tiebreaks: [first, next]});
+    const visibleRounds = [flagScoreEvent(first.round, first.scores, equalScores(14), true), flagScoreEvent(next.round, next.scores, equalScores(14), true)];
+    for (const rounds of [visibleRounds, []]) {
+      const {rows} = flagScoreTable(flagRender([...tiedMain, ...rounds, final], {language}), language);
+      assert.deepEqual(rows.map((row) => row.slice(0, 3)), [["1", "P01", "14"], ["2", "P02", "14"], ["2", "P03", "14"], ["4", "P04", "14"]]);
+      const expected = [[5, 25], [4, 26], [4, 26], [3, 26]];
+      for (let index = 0; index < rows.length; index++) {
+        assert.match(rows[index][3], new RegExp(`^${expected[index][0]}(?:\\s|$)`));
+        assert.match(rows[index][3], new RegExp(language === "ko" ? `${expected[index][1]}라운드` : `Round ${expected[index][1]}`));
+      }
+    }
+  });
+  test(`${language}: Flags without overtime shows main totals and shared final ranks without an overtime column`, () => {
+    const totals = {P01: 14, P02: 14, P03: 14, P04: 11};
+    const final = event("match_result", {ranking: four, ranking_groups: [four.slice(0, 3), ["P04"]], scores: totals, survivors: four.slice(0, 3), eliminated: ["P04"], tiebreaks: []});
+    const {headers, rows} = flagScoreTable(flagRender([...tiedMain, final], {language}), language);
+    assert.deepEqual(headers, language === "ko" ? ["순위", "참가자", "정규 총점", "상태"] : ["Rank", "Player", "Main total", "Status"]);
+    assert.deepEqual(rows.map((row) => row.slice(0, 3)), [["1", "P01", "14"], ["1", "P02", "14"], ["1", "P03", "14"], ["4", "P04", "11"]]);
   });
   test(`${language}: historical Flags and Rectangle setups retain their recorded player and survivor counts`, () => {
     const legacyPlayers = four.slice(0, 3);

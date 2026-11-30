@@ -19,6 +19,10 @@
 .late-timing span { border: 1px solid #5a574d; background: #25282a; padding: 4px 7px; }
 .late-stage .late-sealed { border: 1px dashed #6b7380; padding: 9px; color: #b8c5d0; }
 .late-selection strong { color: #ffb5df; }
+.late-stage .flag-overtime-note { color: #d4c4a3; }
+.flag-overtime-score { display: grid; gap: 3px; }
+.flag-overtime-score strong { color: #f4ddb0; }
+.flag-overtime-score small { color: #b7c6d3; font-size: 10px; }
 .late-memory { padding: 9px; border: 1px solid #59687a; background: #172330; }
 .late-memory h3 { margin: 0 0 6px; font: 700 12px var(--pixel-font); color: #c3d6e9; }
 .late-memory p { white-space: pre-wrap; margin: 0; }
