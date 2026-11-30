@@ -173,7 +173,7 @@ export function CasePicker({game, onClose}) {
     return () => controller.abort();
   }, [open]);
 
-  const available = cases?.flatMap((record) => {
+  const available = cases?.filter((record) => !record.superseded).flatMap((record) => {
     const match = game ? [...record.matches, ...(record.exile_matches ?? [])].find((item) => gameTitle(item.game) === gameTitle(game)) : record.matches[0];
     return match ? [{record, match}] : [];
   });

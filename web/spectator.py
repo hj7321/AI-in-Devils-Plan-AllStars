@@ -277,7 +277,17 @@ def case_catalog(root: Path) -> list[dict]:
             case["exile_matches"].sort(key=lambda match: EXILE_GAMES.index(match["game"]))
     real = [case for case in cases if case["model"]]
     linked = [case for case in real if len(case["matches"]) > 1]
-    return linked or real or cases
+    selected = linked or real or cases
+    # Keep copied exports addressable, showing only their furthest continuation in the picker.
+    seen = set()
+    for case in sorted(selected, key=lambda case: (
+            len(case["matches"]), sum(match["status"] == "complete" for match in case["matches"]),
+            len(case.get("exile_matches", []))), reverse=True):
+        opening = sha256(records[case["id"]][0].read_bytes()).digest()
+        if opening in seen:
+            case["superseded"] = True
+        seen.add(opening)
+    return selected
 
 
 def next_match(root: Path, logs: dict[str, Path], run_id: str) -> dict | None:

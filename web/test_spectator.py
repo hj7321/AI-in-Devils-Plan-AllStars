@@ -232,6 +232,78 @@ class SpectatorLogTest(unittest.TestCase):
         self.assertEqual([event["translation"]["text"] for event in shown], ["Strategy", "Conversation"])
 
 
+class CopiedCaseCatalogTest(unittest.TestCase):
+    main = "1일차 메인 매치 · 양자택일"
+    prison = "1일차 감옥 매치 · 무거운 13"
+    market = "2일차 메인 매치 · 미스터리 거래소"
+
+    def record(self, root, run_id, game, *, status="result", content="같은 첫 경기", **source):
+        log = root / "matches" / run_id / "events.jsonl"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        rows = [{"type": "match", "game": game, "model": "gpt-6-luna", "seed": 1,
+                 "players": ["P01", "P02"], **source},
+                {"type": "event", "msg_type": "public", "agent_name": "P01",
+                 "content": content, "visible_to": "all"}, {"type": status}]
+        log.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        return log
+
+    def catalog(self, root, older, newer):
+        original_stat = Path.stat
+        started = {older: 1_000, newer: 2_000}
+
+        def stat(path, *args, **kwargs):
+            value = original_stat(path, *args, **kwargs)
+            if path not in started:
+                return value
+            fields = {name: getattr(value, name) for name in dir(value) if name.startswith("st_")}
+            return SimpleNamespace(**{**fields, "st_birthtime": started[path]})
+
+        with patch.object(Path, "stat", stat):
+            return {case["id"]: case for case in case_catalog(root)}
+
+    def test_copied_roots_prefer_longer_then_more_completed_chains_over_newer_copies(self):
+        for longer, newer_status in ((True, "result"), (False, "interrupted")):
+            with self.subTest(longer=longer), TemporaryDirectory() as directory:
+                root = Path(directory)
+                older = self.record(root, "older/main", self.main)
+                newer = self.record(root, "newer/main", self.main)
+                self.assertEqual(older.read_bytes(), newer.read_bytes())
+                prison = self.record(root, "older/prison", self.prison, from_main=str(older))
+                self.record(root, "newer/prison", self.prison, from_main=str(newer), status=newer_status)
+                if longer:
+                    self.record(root, "older/market", self.market, from_main=str(older), from_prison=str(prison))
+                cases = self.catalog(root, older, newer)
+                self.assertEqual(set(cases), {"matches/older/main", "matches/newer/main"})
+                self.assertFalse(cases["matches/older/main"].get("superseded", False))
+                self.assertIs(cases["matches/newer/main"]["superseded"], True)
+                self.assertLess(cases["matches/older/main"]["started_at"], cases["matches/newer/main"]["started_at"])
+
+    def test_same_model_and_seed_with_distinct_first_game_events_stay_separate(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            older = self.record(root, "older/main", self.main, content="첫 번째 실제 선택")
+            newer = self.record(root, "newer/main", self.main, content="다른 실제 선택")
+            self.assertEqual(older.read_bytes().splitlines()[0], newer.read_bytes().splitlines()[0])
+            self.assertNotEqual(older.read_bytes(), newer.read_bytes())
+            self.record(root, "older/prison", self.prison, from_main=str(older))
+            self.record(root, "newer/prison", self.prison, from_main=str(newer))
+            cases = self.catalog(root, older, newer)
+            self.assertEqual(set(cases), {"matches/older/main", "matches/newer/main"})
+            self.assertTrue(all(not case.get("superseded", False) for case in cases.values()))
+
+    def test_copied_roots_with_equal_progress_prefer_the_newest_copy(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            older = self.record(root, "older/main", self.main)
+            newer = self.record(root, "newer/main", self.main)
+            self.record(root, "older/prison", self.prison, from_main=str(older))
+            self.record(root, "newer/prison", self.prison, from_main=str(newer))
+            cases = self.catalog(root, older, newer)
+            self.assertEqual(set(cases), {"matches/older/main", "matches/newer/main"})
+            self.assertIs(cases["matches/older/main"]["superseded"], True)
+            self.assertFalse(cases["matches/newer/main"].get("superseded", False))
+
+
 class HiddenWordDisplayProjectionTest(unittest.TestCase):
     def setUp(self):
         self.directory = TemporaryDirectory()
