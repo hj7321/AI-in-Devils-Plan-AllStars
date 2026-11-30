@@ -54,7 +54,7 @@ export function Table({caption, headers, rows}) {
   return <div className="match-table-wrap"><table className="match-table">
     <caption>{caption}</caption>
     <thead><tr>{headers.map((header) => <th key={header} scope="col">{header}</th>)}</tr></thead>
-    <tbody>{rows.map(([name, ...values]) => <tr key={name}><th scope="row">{name}</th>
+    <tbody>{rows.map(([name, ...values], rowIndex) => <tr key={rowIndex}><th scope="row">{name}</th>
       {values.map((value, index) => <td key={index}>{value}</td>)}
     </tr>)}</tbody>
   </table></div>;

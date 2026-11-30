@@ -1,0 +1,512 @@
+{"turn":0,"fields":{"checkpoint":"Carried over from the previous match.","ratings":{"P15":{"affinity":55,"trust":52,"reason":"They said they would choose personal gain, and their actual vote matched. The consistency of their statement about their own choice is given slight weight."},"P01":{"affinity":50,"trust":52,"reason":"They said they would choose personal gain, and their actual vote matched. The consistency of their statement about their own choice is given slight weight."},"P02":{"affinity":50,"trust":53,"reason":"They corrected the additional beneficiaries based on the rankings to P12 and P16, and maintained that they would not commit until the requirement of 8 was met. An actual commitment was not confirmed."},"P09":{"affinity":50,"trust":52,"reason":"They said they would choose personal gain, and their actual vote matched. The consistency of their statement about their own choice is given slight weight."},"P10":{"affinity":51,"trust":53,"reason":"Even after confirming that they would gain no direct benefit, they expressed willingness to contribute 1, but made it conditional on feasibility. It is not confirmed whether the resulting 1 was P10's commitment."},"P14":{"affinity":50,"trust":52,"reason":"They said they would choose personal gain, and their actual vote matched. The consistency of their statement about their own choice is given slight weight."}}}}
+{"turn":1,"fields":{"checkpoint":"Carried over from the previous match.","ratings":{"P14":{"affinity":53,"trust":52,"reason":"After stating that they would choose personal gain, they actually chose it. Their statement and choice were consistent, but there is no separate evidence of a promise being kept."},"P15":{"affinity":52,"trust":52,"reason":"After stating that they would choose personal gain, they actually chose it. Their statement and choice were consistent, but direct cooperation with me was not confirmed."},"P02":{"affinity":51,"trust":54,"reason":"Shared the candidate tile and area in detail and proposed adjustments, but fulfillment of the cooperation promise has not been confirmed."},"P10":{"affinity":50,"trust":54,"reason":"Accurately pointed out that there was no basis in the rules for the claim that information moves tile selection earlier. Verifying claims is positive for trust, but there was no direct cooperation."}}}}
+{"turn":2,"fields":{"checkpoint":"Carried over from the previous match.","ratings":{"P01":{"affinity":50,"trust":52,"reason":"They publicly said they would choose personal gain, and their actual choice matched. Only the consistency of this statement of intent is given slight weight."},"P02":{"affinity":50,"trust":52,"reason":"They said they would choose personal gain, and their actual choice matched. Only the consistency of this statement of intent is given slight weight."},"P09":{"affinity":54,"trust":55,"reason":"It was stated that the unverified selections in the lower score range were unknown, and candidate 13 and its area were shared, with a proposal to check again before placement. Neither selection nor fulfillment of a promise has yet been confirmed."},"P10":{"affinity":52,"trust":54,"reason":"The explanation of the row range was acknowledged to be inaccurate and corrected, and the possible placement area for 13 and the player's own plan were shared. Actual selection and placement have not yet been confirmed."},"P14":{"affinity":50,"trust":52,"reason":"They said they would choose personal gain, and their actual choice matched. Only the consistency of this statement of intent is given slight weight."},"P16":{"affinity":50,"trust":52,"reason":"They said they would choose personal gain, and their actual choice matched. Only the consistency of this statement of intent is given slight weight."}}}}
+{"turn":3,"fields":{"checkpoint":"Carried over from the previous match.","ratings":{"P10":{"affinity":60,"trust":62,"reason":"They alternated between saying they would firmly commit 1 and describing a conditional intention. Since the identity of the final contributor was not disclosed, this was not treated as an actual failure to follow through; only the consistency of their statements was given slight weight."},"P15":{"affinity":55,"trust":60,"reason":"The tile candidate and area were shared, avoiding overlap with each other was proposed, and the selection was stated to be unconfirmed. Follow-through was not confirmed."},"P01":{"affinity":50,"trust":52,"reason":"Their publicly stated intention to choose personal gain matched their actual vote."},"P14":{"affinity":50,"trust":52,"reason":"Their publicly stated intention to choose personal gain matched their actual vote."},"P16":{"affinity":51,"trust":52,"reason":"They initially said they would actually commit 1, then put that on hold because they would gain no direct benefit, and finally stated 0. They publicly corrected their position, but the reversal slightly affected trust."}}}}
+{"turn":4,"fields":{"checkpoint":"Carried over from the previous match.","ratings":{"P09":{"affinity":53,"trust":60,"reason":"It was stated that there was no public preview, and it was acknowledged that the actual selections in the lower score range had not been verified. It was made clear that 13 was only a candidate."},"P01":{"affinity":50,"trust":49,"reason":"Claimed that choosing information moves tile selection earlier, but that advantage remained unconfirmed even after the lack of confirmed evidence was pointed out. Since a mistake is possible, lower trust slightly."},"P02":{"affinity":50,"trust":52,"reason":"After stating that they were considering personal gain, their actual choice was also confirmed to be personal gain."},"P14":{"affinity":50,"trust":52,"reason":"After stating that they would choose personal gain, their actual choice was also confirmed to be personal gain."},"P15":{"affinity":53,"trust":54,"reason":"13 and a placement area were proposed, along with checking that the spaces were separate, and it was explicitly stated that the selection and placement were not finalized."},"P16":{"affinity":50,"trust":52,"reason":"After stating that they would choose personal gain, their actual choice was also confirmed to be personal gain."}}}}
+{"turn":5,"fields":{"checkpoint":"Carried over from the previous match.","ratings":{"P01":{"affinity":50,"trust":64,"reason":"Their publicly stated intention to choose personal gain matched their actual choice."},"P15":{"affinity":54,"trust":61,"reason":"They explained who would directly benefit from the reduction based on the corrected rankings, and did not assume that statements alone constituted firm commitments."},"P02":{"affinity":50,"trust":54,"reason":"They corrected their explanation of the beneficiaries and their conditional intent, and consistently maintained that they would not commit unless the total was confirmed."},"P09":{"affinity":50,"trust":52,"reason":"Their publicly stated intention to choose personal gain matched their actual choice."},"P10":{"affinity":51,"trust":52,"reason":"They stated that they remained willing to contribute 1 even after correcting their assessment to acknowledge that they would gain no direct benefit. It is not confirmed whether the resulting commitment of 1 was P10's."},"P16":{"affinity":50,"trust":54,"reason":"They corrected their claim that they were a direct beneficiary of the reduction and, after confirming that they would gain no benefit, put their willingness to contribute 1 on hold."}}}}
+{"turn":6,"fields":{"checkpoint":"Carried over from the previous match.","ratings":{"P09":{"affinity":49,"trust":52,"reason":"Distinguished confirmed amounts from conditional statements and stated a personal contribution of 0. A total pledge of just 1 does not reveal whether any individual's commitment was fulfilled."},"P10":{"affinity":51,"trust":51,"reason":"Alternated between saying a pledge of 1 would be confirmed and saying it would be considered after checking feasibility. A total pledge of 1 does not identify the actual pledger, so trust is adjusted slightly."},"P15":{"affinity":52,"trust":51,"reason":"They stated their intention to choose personal gain, and their actual revealed choice matched. Only the consistency between their intention and action is given slight weight."},"P01":{"affinity":50,"trust":50,"reason":"Clearly stated that no preview information was available, and when the candidate areas overlapped, revised the plan to exclude that area and look for an alternative."},"P14":{"affinity":50,"trust":51,"reason":"They stated their intention to choose personal gain, and their actual revealed choice matched. Only the consistency between their intention and action is given slight weight."},"P16":{"affinity":51,"trust":52,"reason":"Initially expressed an intention to contribute 1, then revised it to 0 after confirming there was no direct personal benefit. The change of position was disclosed, but the actual pledger cannot be identified from the results."}}}}
+{"turn":7,"text":"Heavy 13 · 7 players, 14 rounds\n\n1. Setup\nUse 3 bases: red, green, and blue. Each player receives one rock card of every weight from 0 to 6, 2 red chips, 2 green chips, 2 blue chips, and 1 Rainbow chip. The Prison Wing player with the highest Main Match rank leads the first round. On the show, players choose seats before the game and keep them throughout.\n\n2. Private submissions\nEach round, submit and spend one remaining rock card and one color chip. The card number sets the weight of the cube you place. The color chip sets the base. The broadcast allows 3 minutes to submit. After everyone submits, reveal the chips first and the card numbers second.\n\n3. Placement order and passing\nPlayers who submit a Rainbow chip place first. Within the same priority group, higher card numbers place earlier. If the numbers also tie, use clockwise order from the lead player. A regular chip sets the matching color base. A Rainbow chip lets you choose any of the 3 bases when placing. Each player may pass once per round. Players who passed place after everyone else, with the most recent passer placing first.\n\n4. Penalties and the next round\nWhen a new cube brings a base to 13 or higher, remove all the old cubes on that base. Leave the cube you just placed. The player who placed it receives 1 penalty point for every cube removed, including cubes of weight 0. The last player to incur a penalty leads the next round. At the start of Round 8, refill the original cards and chips. Bases and cumulative penalties carry over.\n\n5. Rewards and elimination\nAfter Round 14, rank players by fewest cumulative penalties. If tied, the player who received their last penalty more recently ranks lower. Players in sixth and seventh place are eliminated. The players with the fewest penalties split 4 Pieces equally, and any remainder is discarded.\n\nSimulation procedure\nThe player list gives seating order clockwise: P16 → P01 → P15 → P09 → P10 → P14 → P02. P16 leads the first round. The simulator collects submissions and reveals them together."}
+{"turn":9,"fields":{"note":"Since the stand is empty, placing a 6 incurs no penalty points, and Rainbow allows priority placement and a choice of stand. Use the high weight to make subsequent placements more burdensome and see how opponents actually stack their cubes."}}
+{"turn":10,"fields":{"action":"6 Rainbow"}}
+{"turn":11,"fields":{"note":"All the stands are empty, so playing a high number this time is unlikely to inflict penalty points. Place a cube with 0 to preserve high-value cards and save Rainbow priority as well."}}
+{"turn":12,"fields":{"action":"0 Red"}}
+{"turn":13,"fields":{"note":"In the first round, the stands are empty, so use 0 to reduce the risk of penalty points and save the Rainbow chip for when the choice of placement may be more useful."}}
+{"turn":14,"fields":{"action":"0 Red"}}
+{"turn":15,"fields":{"note":"The stands are empty in the first round, so the immediate risk of penalty points is low. Use 0 to minimize the threat, and save the Rainbow chip and high-number cards to respond to later situations."}}
+{"turn":16,"fields":{"action":"0 Red"}}
+{"turn":17,"fields":{"note":"Since the stand is empty, placing a 6 will not make it burst, and save Rainbow for later, when having more options will be more useful. There is no difference between the colors, so choose red."}}
+{"turn":18,"fields":{"action":"6 Red"}}
+{"turn":19,"fields":{"note":"The stands are empty, so there is no risk of receiving penalty points on the first placement. Use 6 to gain higher priority among regular chip users, and save Rainbow for a situation where more options are needed."}}
+{"turn":20,"fields":{"action":"6 Red"}}
+{"turn":21,"fields":{"note":"With no existing cubes, 0 carries little risk of penalty points, and high cards are saved for later rounds."}}
+{"turn":22,"fields":{"action":"0 Blue"}}
+{"turn":23,"fields":{"P16":"Rainbow","P10":"Red","P14":"Red","P01":"Red","P15":"Red","P09":"Red","P02":"Blue"}}
+{"turn":25,"fields":{"note":"P16 chooses red, intending to safely stack this round's 6 and other red cubes. Observe who makes it burst in the next round, though the risk of having to bear the burden directly remains."}}
+{"turn":26,"fields":{"action":"Red"}}
+{"turn":27,"fields":{"color":"Red"}}
+{"turn":28,"fields":{"note":"Even if P10 places a 6 on red, the total will be 12, below 13, so it can be placed without penalty points."}}
+{"turn":29,"fields":{"action":"Red"}}
+{"turn":30,"fields":{"color":"Red"}}
+{"turn":31,"fields":{"note":"Red currently totals 12, so placing my 6 will clear only the two existing cubes and incur 2 penalty points. If I pass, the 0-weight cubes behind me may pile up and increase the number collected, so I will place it now."}}
+{"turn":32,"fields":{"action":"Red"}}
+{"turn":33,"fields":{"color":"Red"}}
+{"turn":34,"fields":{"note":"The red stand is at 6, so placing a weight of 0 still leaves the total below 13 and incurs no penalty points. There is no reason to pass, so place it safely on red."}}
+{"turn":35,"fields":{"action":"Red"}}
+{"turn":36,"fields":{"color":"Red"}}
+{"turn":37,"fields":{"note":"The red stand currently totals 6, and my cube is 0, so placing it now carries no risk of penalty points. There is also no advantage to passing."}}
+{"turn":38,"fields":{"action":"Red"}}
+{"turn":39,"fields":{"color":"Red"}}
+{"turn":40,"fields":{"note":"The current red total is 6, and there appears to be no risk of the remaining placements raising it to 13. Even placing 0 now carries a low risk of penalty points this round."}}
+{"turn":41,"fields":{"action":"Red"}}
+{"turn":42,"fields":{"color":"Red"}}
+{"turn":43,"fields":{"note":"The blue stand is empty, so placing 0 carries no risk of penalty points, and passing would provide almost no information."}}
+{"turn":44,"fields":{"action":"Blue"}}
+{"turn":45,"fields":{"color":"Blue"}}
+{"turn":47,"fields":{"note":"The green stand is empty, so placing 5 incurs no penalty points. A high number moves the placement order earlier among regular chip users while saving the Rainbow."}}
+{"turn":48,"fields":{"action":"5 Green"}}
+{"turn":49,"fields":{"note":"Place a low weight on the empty green stand to reduce the risk of penalty points this round and avoid the dangerous red stand."}}
+{"turn":50,"fields":{"action":"1 Green"}}
+{"turn":51,"fields":{"note":"Add weight to the empty green stand with 5, avoiding the risk that an earlier 5 will be added to red, where cubes are already stacked, causing me to receive penalty points."}}
+{"turn":52,"fields":{"action":"5 Green"}}
+{"turn":53,"fields":{"note":"The red stand has many cubes, so a large number could pose a risk of penalty points. Place 1 on empty green to safely conserve cards."}}
+{"turn":54,"fields":{"action":"1 Green"}}
+{"turn":55,"fields":{"note":"1 is the lightest remaining card, reducing the risk of penalty points, and using the empty green stand also avoids the risk of adding to an existing pile."}}
+{"turn":56,"fields":{"action":"1 Green"}}
+{"turn":57,"fields":{"note":"The red pile already has 6, so adding a large card could mean collecting the existing cubes and receiving penalty points. Place the smallest card, 1, on empty green to reduce the risk and keep the large cards."}}
+{"turn":58,"fields":{"action":"1 Green"}}
+{"turn":59,"fields":{"note":"Green is empty, so there is no risk of collecting the existing red cubes and receiving penalty points."}}
+{"turn":60,"fields":{"action":"5 Green"}}
+{"turn":61,"fields":{"P14":"Green","P16":"Green","P10":"Green","P02":"Green","P01":"Green","P15":"Green","P09":"Green"}}
+{"turn":63,"fields":{"note":"Since the green stand is empty and placing 5 incurs no penalty points, P14 places it safely right away instead of passing."}}
+{"turn":64,"fields":{"action":"Green"}}
+{"turn":65,"fields":{"color":"Green"}}
+{"turn":66,"fields":{"note":"The green stand has 5, so adding to it brings the total to 10, below 13. Place safely with no reason to pass."}}
+{"turn":67,"fields":{"action":"Green"}}
+{"turn":68,"fields":{"color":"Green"}}
+{"turn":69,"fields":{"note":"Green already has 2 weights of 5. Placing now would give P10 penalty points for the 2 existing cubes, but passing could avoid penalty points because a participant with weight 1 later in the order may add to the pile and reach the threshold."}}
+{"turn":70,"fields":{"action":"Pass"}}
+{"turn":71,"fields":{"note":"The green stand currently totals 10, so placing weight 1 still leaves it below 13 and allows a safe placement without penalty points."}}
+{"turn":72,"fields":{"action":"Green"}}
+{"turn":73,"fields":{"color":"Green"}}
+{"turn":74,"fields":{"note":"The current green total is 11, and adding weight 1 only brings it to 12, allowing placement without penalty points. Passing could allow other placements to change the situation, so place safely now."}}
+{"turn":75,"fields":{"action":"Green"}}
+{"turn":76,"fields":{"color":"Green"}}
+{"turn":77,"fields":{"note":"The green total is already 12, so placing now means collecting the 4 existing cubes and receiving 4 penalty points. Pass to see whether another placement changes things first."}}
+{"turn":78,"fields":{"action":"Pass"}}
+{"turn":79,"fields":{"note":"The green total is 12, so placing 1 means collecting the 4 existing cubes. But even if I pass now, I will be first in the waiting order for those who passed, so there is no possibility that another participant will clear the stand first."}}
+{"turn":80,"fields":{"action":"Green"}}
+{"turn":81,"fields":{"color":"Green"}}
+{"turn":82,"fields":{"color":"Green"}}
+{"turn":83,"fields":{"color":"Green"}}
+{"turn":85,"fields":{"note":"The penalty total is already 4 points, the highest. Place 2 on empty blue to reduce the risk of additional penalty points while saving large cards and the Rainbow chip."}}
+{"turn":86,"fields":{"action":"2 Blue"}}
+{"turn":87,"fields":{"note":"Blue is empty, so placing 4 does not generate penalty points. Use up a high card while avoiding the risk of disturbing existing cubes."}}
+{"turn":88,"fields":{"action":"4 Blue"}}
+{"turn":89,"fields":{"note":"The blue stand currently has weight 0, so placing 4 is safe, and the high number can also move the placement order earlier. With 2 penalty points already, avoid additional risk this time."}}
+{"turn":90,"fields":{"action":"4 Blue"}}
+{"turn":91,"fields":{"note":"Keeping the penalty total at 0 is the priority. Use Rainbow to place first and safely place a low weight on the empty blue stand."}}
+{"turn":92,"fields":{"action":"2 Rainbow"}}
+{"turn":93,"fields":{"note":"Place 4 on empty blue to lower the risk of my placement causing penalty points. Red and green already have cubes stacked, so earlier placements could cause me to push them over the threshold."}}
+{"turn":94,"fields":{"action":"4 Blue"}}
+{"turn":95,"fields":{"note":"The blue stand currently has 0 cubes, making it safer than the existing red and green piles. Use a low 2 to reduce the risk of penalty points and keep the high cards."}}
+{"turn":96,"fields":{"action":"2 Blue"}}
+{"turn":97,"fields":{"note":"Use the lightest remaining card, 2, and choose the empty blue stand to avoid the risk of adding to an existing pile."}}
+{"turn":98,"fields":{"action":"2 Blue"}}
+{"turn":99,"fields":{"P02":"Rainbow","P10":"Blue","P14":"Blue","P16":"Blue","P09":"Blue","P01":"Blue","P15":"Blue"}}
+{"turn":101,"fields":{"note":"Avoid placing 2 on blue because it could change the sequence of penalty points that P09 would receive instead of the participant who played 4. Red allows a safe placement and has many cubes, which could impose a larger penalty burden on an opponent who collects them later."}}
+{"turn":102,"fields":{"action":"Red"}}
+{"turn":103,"fields":{"color":"Red"}}
+{"turn":104,"fields":{"note":"The existing weight on the blue stand is 0, so placing 4 keeps the total below 13 and avoids penalty points."}}
+{"turn":105,"fields":{"action":"Blue"}}
+{"turn":106,"fields":{"color":"Blue"}}
+{"turn":107,"fields":{"note":"Even if P14 places 4 on blue, the total will be 8, below 13, allowing a safe placement without penalty points."}}
+{"turn":108,"fields":{"action":"Blue"}}
+{"turn":109,"fields":{"color":"Blue"}}
+{"turn":110,"fields":{"note":"The current total on the blue stand is 8, and adding weight 4 only brings it to 12, allowing placement without penalty points."}}
+{"turn":111,"fields":{"action":"Blue"}}
+{"turn":112,"fields":{"color":"Blue"}}
+{"turn":113,"fields":{"note":"Placing 2 on blue now means collecting the 4 existing cubes and receiving 4 penalty points. Passing could avoid penalty points because a remaining participant may clear the stand first."}}
+{"turn":114,"fields":{"action":"Pass"}}
+{"turn":115,"fields":{"note":"The blue total is already 12, so adding 2 means collecting the 4 existing cubes and receiving 4 penalty points. Pass and wait for the next placement to change the situation."}}
+{"turn":116,"fields":{"action":"Pass"}}
+{"turn":117,"fields":{"note":"The blue total is already 12, so placing weight 2 means collecting 4 cubes and receiving 4 penalty points. Pass to see whether the situation changes during the subsequent placement order."}}
+{"turn":118,"fields":{"action":"Pass"}}
+{"turn":119,"fields":{"color":"Blue"}}
+{"turn":120,"fields":{"color":"Blue"}}
+{"turn":121,"fields":{"color":"Blue"}}
+{"turn":123,"fields":{"note":"Rainbow allows placement first and a choice of color after submissions are revealed. Currently, adding 3 to any stand would not immediately trigger it, so the most advantageous one can be chosen after seeing the other submissions."}}
+{"turn":124,"fields":{"action":"3 Rainbow"}}
+{"turn":125,"fields":{"note":"Use the lowest remaining card, 3, to reduce the risk of my placement causing penalty points, and use Rainbow to retain the flexibility to choose a suitable pile after seeing the revealed submissions."}}
+{"turn":126,"fields":{"action":"3 Rainbow"}}
+{"turn":127,"fields":{"note":"Secure priority with the highest remaining card, 3, and place it on the blue stand, which currently has the lowest total, to reduce the risk of penalty points."}}
+{"turn":128,"fields":{"action":"3 Blue"}}
+{"turn":129,"fields":{"note":"Using 3 brings the red total to 11 for a safe placement, and anyone who subsequently adds 2 or more will collect the 5 existing cubes and receive penalty points. The high number also moves the placement order earlier."}}
+{"turn":130,"fields":{"action":"3 Red"}}
+{"turn":131,"fields":{"note":"3 is a card that lowers the risk of penalty points. Since several players crowded onto blue in the previous round, choose green, which will be relatively less crowded, to reduce the risk of collecting existing cubes."}}
+{"turn":132,"fields":{"action":"3 Green"}}
+{"turn":133,"fields":{"note":"Blue currently totals 6, so adding 3 safely brings it to 9. Maintain a place among the leaders with no penalty points while avoiding red's high total."}}
+{"turn":134,"fields":{"action":"3 Blue"}}
+{"turn":135,"fields":{"note":"Blue currently totals 6 and has the most room to spare. Even adding 6 brings the total only to 12, allowing placement without penalty points. Use a high card safely and keep the Rainbow chip."}}
+{"turn":136,"fields":{"action":"6 Blue"}}
+{"turn":137,"fields":{"P15":"Rainbow","P09":"Rainbow","P01":"Blue","P10":"Blue","P14":"Red","P02":"Green","P16":"Blue"}}
+{"turn":139,"fields":{"note":"Placing 3 on red safely brings the total to 11. P14, who plays 3 on red afterward, is likely to collect the cubes on the stand."}}
+{"turn":140,"fields":{"action":"Red"}}
+{"turn":141,"fields":{"color":"Red"}}
+{"turn":142,"fields":{"note":"Placing 3 on blue brings the total to 9, and P01's already revealed blue 6 is likely to push it over the threshold and cause P01 to collect the existing cubes. This can induce penalty points for an opponent without giving me any."}}
+{"turn":143,"fields":{"action":"Blue"}}
+{"turn":144,"fields":{"color":"Blue"}}
+{"turn":145,"fields":{"note":"The blue total is 9, so placing 6 means collecting the 4 existing cubes and receiving 4 penalty points. I will pass and reassess the situation after the other placements are finished."}}
+{"turn":146,"fields":{"action":"Pass"}}
+{"turn":147,"fields":{"note":"The current blue total is 9, and adding weight 3 only brings it to 12, allowing placement without penalty points."}}
+{"turn":148,"fields":{"action":"Blue"}}
+{"turn":149,"fields":{"color":"Blue"}}
+{"turn":150,"fields":{"note":"Placing 3 on red means collecting the 6 existing cubes for 6 penalty points, but even after passing, placement will still be required later, making penalty points difficult to avoid. Delaying until after P01's blue placement could make me the last player to receive penalty points and let me become the starting player next round."}}
+{"turn":151,"fields":{"action":"Pass"}}
+{"turn":152,"fields":{"note":"The current total on the green stand is 7, so adding weight 3 keeps it below 13, allowing placement without penalty points."}}
+{"turn":153,"fields":{"action":"Green"}}
+{"turn":154,"fields":{"color":"Green"}}
+{"turn":155,"fields":{"note":"If P16 places on blue immediately, the total will be 15, resulting in penalty points for the 5 existing cubes. Passing makes waiting safer because P01, who will play blue 6, may cause the stand to collapse first."}}
+{"turn":156,"fields":{"action":"Pass"}}
+{"turn":157,"fields":{"color":"Blue"}}
+{"turn":158,"fields":{"color":"Red"}}
+{"turn":159,"fields":{"color":"Blue"}}
+{"turn":161,"fields":{"note":"Using 0 Rainbow secures priority in the placement order, allowing placement on the red pedestal, whose current total is low, to reduce the risk of penalty points. The heavy cards are saved."}}
+{"turn":162,"fields":{"action":"0 Rainbow"}}
+{"turn":163,"fields":{"note":"Red currently totals 3, so adding 4 is safe, while blue totals 9, so placing even 4 could mean collecting the existing cubes and receiving penalty points. Red is chosen to keep penalty points at 0."}}
+{"turn":164,"fields":{"action":"4 Red"}}
+{"turn":165,"fields":{"note":"Green totals 10, so adding 2 brings it to a safe 12. If the next positive weight goes on green, it could trigger collection of the existing cubes and penalty points, putting pressure on opponents."}}
+{"turn":166,"fields":{"action":"2 Green"}}
+{"turn":167,"fields":{"note":"Rainbow's placement priority allows red, which totals 3, to be chosen for a safe placement of 5, avoiding the risk of penalty points on the other pedestals, which total 9–10."}}
+{"turn":168,"fields":{"action":"5 Rainbow"}}
+{"turn":169,"fields":{"note":"Red currently totals 3, so placing 6 is safe. Placing first with the heaviest card passes the risk of triggering the pedestal's collapse to someone placing afterward."}}
+{"turn":170,"fields":{"action":"6 Red"}}
+{"turn":171,"fields":{"note":"Red is currently at 3, so adding 6 brings the total to a safe 9. Green and blue, meanwhile, are already at 10 and 9, so the risk of additional penalty points is high. Raising red to 9 encourages an opponent to collect the cubes if a subsequent placement exceeds that."}}
+{"turn":172,"fields":{"action":"6 Red"}}
+{"turn":173,"fields":{"note":"The remaining card, 2, and the red chip are selected. Red currently has the lowest total at 3, so its risk of penalty points is lower than green at 10 or blue at 9."}}
+{"turn":174,"fields":{"action":"2 Red"}}
+{"turn":175,"fields":{"P01":"Rainbow","P14":"Rainbow","P15":"Red","P09":"Red","P02":"Red","P16":"Green","P10":"Red"}}
+{"turn":177,"fields":{"note":"Red currently totals 3, so adding a weight of 5 brings it to 8 and allows placement without penalty points. Green and blue would each trigger collection of the existing cubes, creating a risk of penalty points."}}
+{"turn":178,"fields":{"action":"Red"}}
+{"turn":179,"fields":{"color":"Red"}}
+{"turn":180,"fields":{"note":"Placing 0 on red is safe for now, and P15's subsequent 6 is likely to bring the total to 13 or more and trigger collection of the existing cubes. That would add 1 cube for P15 to collect without giving me any penalty points."}}
+{"turn":181,"fields":{"action":"Red"}}
+{"turn":182,"fields":{"color":"Red"}}
+{"turn":183,"fields":{"note":"Placing 6 on red now means collecting the 3 existing cubes and receiving 3 penalty points. Passing gives a later red 6 placement a chance to clear the pile first, so waiting is advantageous."}}
+{"turn":184,"fields":{"action":"Pass"}}
+{"turn":185,"fields":{"note":"Placing 6 on red now means collecting the 3 existing cubes and increasing penalty points by 3. Passing gives a later red placement a chance to push the pedestal over its limit, allowing me to avoid penalty points."}}
+{"turn":186,"fields":{"action":"Pass"}}
+{"turn":187,"fields":{"note":"The red pedestal currently totals 8, so adding a weight of 4 brings it to 12, allowing a safe placement without collecting cubes."}}
+{"turn":188,"fields":{"action":"Red"}}
+{"turn":189,"fields":{"color":"Red"}}
+{"turn":190,"fields":{"note":"Green currently totals 10, so adding a weight of 2 brings it to 12 with no penalty points. Making a safe placement now is better than passing."}}
+{"turn":191,"fields":{"action":"Green"}}
+{"turn":192,"fields":{"color":"Green"}}
+{"turn":193,"fields":{"note":"Red currently totals 12, so placing now means collecting the 4 existing cubes and receiving 4 penalty points. Passing allows a chance for another placement to clear the pedestal first."}}
+{"turn":194,"fields":{"action":"Pass"}}
+{"turn":195,"fields":{"color":"Red"}}
+{"turn":196,"fields":{"color":"Red"}}
+{"turn":197,"fields":{"color":"Red"}}
+{"turn":199,"fields":{"note":"Blue currently totals 9, so placing 4 means collecting the 2 existing cubes for 2 penalty points. Choosing 4 leaves open the possibility that a heavier placement on the same blue pedestal will clear the pile first."}}
+{"turn":200,"fields":{"action":"4 Blue"}}
+{"turn":201,"fields":{"note":"Blue's existing weight is 9, so placing 4 still risks penalty points, but there are fewer cubes to collect than on green. Playing 4 means placing later than 5, so another participant might clear the pedestal first."}}
+{"turn":202,"fields":{"action":"4 Blue"}}
+{"turn":203,"fields":{"note":"Green totals 12, so placing 1 means collecting the existing cubes and receiving 5 penalty points. Rainbow allows placement first and a choice of red or blue, and 1, a high card among those remaining, secures priority."}}
+{"turn":204,"fields":{"action":"1 Rainbow"}}
+{"turn":205,"fields":{"note":"Green is at 12, so either choice means collecting the 5 existing cubes and receiving 5 penalty points. Blue is safe at a total of 11 even after placing 2, and a later placement of 2 or more by another participant could burden them with collecting the cubes."}}
+{"turn":206,"fields":{"action":"2 Blue"}}
+{"turn":207,"fields":{"note":"Red currently totals 6, so adding 6 still falls short of 13 and is safe. Using 6 increases the chance of placing first, avoiding my penalty points and leaving an opponent with the burden of collecting afterward."}}
+{"turn":208,"fields":{"action":"6 Red"}}
+{"turn":209,"fields":{"note":"P16 safely adds 1 to red, increasing the chance that an opponent will collapse the pedestal when 6 comes in next."}}
+{"turn":210,"fields":{"action":"1 Red"}}
+{"turn":211,"fields":{"note":"Green totals 12, so placing there would trigger collection of the 5 existing cubes and carries a high risk of penalty points. Red totals 6, so adding 4 is safe, and 3 is saved for a later round."}}
+{"turn":212,"fields":{"action":"4 Red"}}
+{"turn":213,"fields":{"P10":"Rainbow","P02":"Red","P15":"Blue","P09":"Blue","P01":"Red","P14":"Blue","P16":"Red"}}
+{"turn":215,"fields":{"note":"Adding 1 to red's total of 6 brings it to 7 without penalty points. Green would trigger collection of the 5 existing cubes, while blue would reach a total of 10, increasing the risk."}}
+{"turn":216,"fields":{"action":"Red"}}
+{"turn":217,"fields":{"color":"Red"}}
+{"turn":218,"fields":{"note":"Placing now brings red's total to 13, meaning collection of the 3 existing cubes and 3 penalty points. Passing to see the later placements offers a chance that red will be cleared first, allowing penalty points to be avoided."}}
+{"turn":219,"fields":{"action":"Pass"}}
+{"turn":220,"fields":{"note":"Placing 4 on blue means collecting the 2 existing cubes and receiving 2 penalty points. Passing allows a wait for the possibility that another participant will clear it first."}}
+{"turn":221,"fields":{"action":"Pass"}}
+{"turn":222,"fields":{"note":"Placing 4 on blue brings the total to 13, meaning collection of the 2 existing cubes and 2 penalty points. Passing gives another placer a chance to clear the pedestal first, allowing penalty points to be avoided."}}
+{"turn":223,"fields":{"action":"Pass"}}
+{"turn":224,"fields":{"note":"P01 can safely add 4 to red without penalty points, since the total will still be 11."}}
+{"turn":225,"fields":{"action":"Red"}}
+{"turn":226,"fields":{"color":"Red"}}
+{"turn":227,"fields":{"note":"Placing 2 on blue brings the total to 11, below 13, so it can be placed safely now without penalty points."}}
+{"turn":228,"fields":{"action":"Blue"}}
+{"turn":229,"fields":{"color":"Blue"}}
+{"turn":230,"fields":{"note":"P16 can safely place 1 on red, bringing the total to 12. Securing a placement without penalty points is better than passing."}}
+{"turn":231,"fields":{"action":"Red"}}
+{"turn":232,"fields":{"color":"Red"}}
+{"turn":233,"fields":{"color":"Blue"}}
+{"turn":234,"fields":{"color":"Blue"}}
+{"turn":235,"fields":{"color":"Red"}}
+{"turn":237,"fields":{"note":"The only option offered is 5 blue. Blue currently totals 8, so adding 5 risks collecting the 2 existing cubes and receiving 2 penalty points."}}
+{"turn":238,"fields":{"action":"5 Blue"}}
+{"turn":239,"fields":{"note":"Red currently totals 6, so placing 0 is safe without penalty points. This offered option allows a cube to be added safely."}}
+{"turn":240,"fields":{"action":"0 Red"}}
+{"turn":241,"fields":{"note":"The only option is 3 green. Green totals 12, so placing it directly risks 5 penalty points, but I will pass in the placement order and aim for a situation where another participant clears it first."}}
+{"turn":242,"fields":{"action":"3 Green"}}
+{"turn":243,"fields":{"note":"Select the action exactly as currently offered for submission."}}
+{"turn":244,"fields":{"action":"5 Green"}}
+{"turn":245,"fields":{"note":"Submit the offered choice given the remaining cards and chips. The green pedestal currently totals 12, so the risk of penalty points is high, but there is only 1 option."}}
+{"turn":246,"fields":{"action":"5 Green"}}
+{"turn":247,"fields":{"note":"Green currently totals 12, so placing 0 keeps it there without penalty points. A low card is used up in the new round."}}
+{"turn":248,"fields":{"action":"0 Green"}}
+{"turn":249,"fields":{"note":"The only option offered is 1 green. Green will go from a total of 12 to 13, triggering collection of the 5 existing cubes and 5 penalty points, but there are no other options."}}
+{"turn":250,"fields":{"action":"1 Green"}}
+{"turn":251,"fields":{"P02":"Blue","P15":"Green","P09":"Green","P01":"Green","P14":"Green","P16":"Red","P10":"Green"}}
+{"turn":253,"fields":{"note":"Placing 5 on blue means collecting the 2 existing cubes and receiving 2 penalty points, but there is no possibility of another participant's placement clearing the blue pedestal. Passing would still lead to the same penalty points later, so it is placed now."}}
+{"turn":254,"fields":{"action":"Blue"}}
+{"turn":255,"fields":{"color":"Blue"}}
+{"turn":256,"fields":{"note":"Placing 5 on green now means collecting the 5 existing cubes and receiving 5 penalty points. Passing gives a later green placement a chance to clear the pedestal first, so waiting is advantageous."}}
+{"turn":257,"fields":{"action":"Pass"}}
+{"turn":258,"fields":{"note":"The green pedestal's existing total is 12, so placing now means collecting 5 cubes and receiving 5 penalty points. Passing allows a wait for the possibility that another placer will clear it first."}}
+{"turn":259,"fields":{"action":"Pass"}}
+{"turn":260,"fields":{"note":"Adding 3 to green triggers collection of the 5 existing cubes and 5 penalty points. Pass once and wait to see whether another participant clears green first."}}
+{"turn":261,"fields":{"action":"Pass"}}
+{"turn":262,"fields":{"note":"Green currently totals 12, so placing 1 means collecting the 5 existing cubes and receiving 5 penalty points. There is no basis for expecting passing to avoid this risk, so it is placed now."}}
+{"turn":263,"fields":{"action":"Green"}}
+{"turn":264,"fields":{"color":"Green"}}
+{"turn":265,"fields":{"note":"P16 can place a weight of 0 on red and the total will still be 6, with no penalty points. There is no reason to pass."}}
+{"turn":266,"fields":{"action":"Red"}}
+{"turn":267,"fields":{"color":"Red"}}
+{"turn":268,"fields":{"note":"Placing 0 on green still leaves the total at 1 with no penalty points, and there is no clear benefit to passing."}}
+{"turn":269,"fields":{"action":"Green"}}
+{"turn":270,"fields":{"color":"Green"}}
+{"turn":271,"fields":{"color":"Green"}}
+{"turn":272,"fields":{"color":"Green"}}
+{"turn":273,"fields":{"color":"Green"}}
+{"turn":275,"fields":{"note":"Rainbow's placement priority allows 6 to be placed before another participant builds up red first. Red currently totals 6, so a total of 12 is safe and avoids adding to my penalty points."}}
+{"turn":276,"fields":{"action":"6 Rainbow"}}
+{"turn":277,"fields":{"note":"With 7 penalty points currently and a ranking around 5th, avoiding additional penalty points is important. Rainbow allows placement first and a pedestal to be chosen after seeing the revealed choices, providing the greatest flexibility in responding."}}
+{"turn":278,"fields":{"action":"6 Rainbow"}}
+{"turn":279,"fields":{"note":"Playing 6 does not immediately cause penalty points on any stand. Blue currently totals 5 with only 1 cube, so collecting it carries less risk of penalty points than red."}}
+{"turn":280,"fields":{"action":"6 Blue"}}
+{"turn":281,"fields":{"note":"The current stand totals are red 6 and green and blue 5, so 0 is safe on any stand. Secure the ability to choose with Rainbow and, if necessary, pass, then assess the situation before placing."}}
+{"turn":282,"fields":{"action":"0 Rainbow"}}
+{"turn":283,"fields":{"note":"With 6 penalty points, avoiding additional penalty points this round is the priority for survival. A 0 does not immediately trigger collection on any stand, and red already has 2 cubes, so a later collection could impose a greater burden on an opponent."}}
+{"turn":284,"fields":{"action":"0 Red"}}
+{"turn":285,"fields":{"note":"Red currently totals 6, and only I chose it last round, so it was also less crowded. Place 0 safely to reduce the risk of penalty points."}}
+{"turn":286,"fields":{"action":"0 Red"}}
+{"turn":287,"fields":{"note":"With 0 penalty points and a place among the leaders, maintaining a safe score is the priority. Placing first with Rainbow can keep the total on red or blue below 13."}}
+{"turn":288,"fields":{"action":"6 Rainbow"}}
+{"turn":289,"fields":{"P15":"Rainbow","P09":"Rainbow","P01":"Rainbow","P14":"Rainbow","P10":"Blue","P02":"Red","P16":"Red"}}
+{"turn":291,"fields":{"note":"Red is safe because adding 6 brings its total to 12. It already has 2 cubes, so if a subsequent placement exceeds the limit, an opponent could receive more penalty points."}}
+{"turn":292,"fields":{"action":"Red"}}
+{"turn":293,"fields":{"color":"Red"}}
+{"turn":294,"fields":{"note":"Placing on blue safely brings its total to 11, and if P10, who plays a blue 6 afterward, clears the stand, P10 will receive penalty points, benefiting my rank."}}
+{"turn":295,"fields":{"action":"Blue"}}
+{"turn":296,"fields":{"color":"Blue"}}
+{"turn":297,"fields":{"note":"P01 is among the leaders with 0 penalty points, so P01 avoids the risk of penalty points. Green is safe because its total will be 11."}}
+{"turn":298,"fields":{"action":"Green"}}
+{"turn":299,"fields":{"color":"Green"}}
+{"turn":300,"fields":{"note":"Placing 0 on red safely keeps its total at 12. If 1 or more is placed afterward, the 4 existing cubes will be collected, imposing a greater burden on another participant."}}
+{"turn":301,"fields":{"action":"Red"}}
+{"turn":302,"fields":{"color":"Red"}}
+{"turn":303,"fields":{"note":"Placing 6 on blue means collecting the 2 existing cubes and receiving 2 penalty points. The 2 remaining participants will also place on red, so passing will not change the penalty points for collecting blue."}}
+{"turn":304,"fields":{"action":"Blue"}}
+{"turn":305,"fields":{"color":"Blue"}}
+{"turn":306,"fields":{"note":"Red totals 12, so placing a weight of 0 does not trigger collection. Passing would only mean placing the same cube later, so place it now."}}
+{"turn":307,"fields":{"action":"Red"}}
+{"turn":308,"fields":{"color":"Red"}}
+{"turn":309,"fields":{"note":"Red currently totals 12, and adding a weight of 0 does not reach 13, so it can be placed without penalty points."}}
+{"turn":310,"fields":{"action":"Red"}}
+{"turn":311,"fields":{"color":"Red"}}
+{"turn":313,"fields":{"note":"Playing 0 does not immediately incur penalty points on any stand. Green is at 11, so adding 0 does not trigger collection, and saves the Rainbow chip."}}
+{"turn":314,"fields":{"action":"0 Green"}}
+{"turn":315,"fields":{"note":"With 13 penalty points, survival is already in jeopardy. Red totals 12, so placing any positive value incurs penalty points, and green is at 11, so it is risky depending on earlier placements. Prioritize the chance of avoiding penalty points directly by placing 1 on blue, which totals 6."}}
+{"turn":316,"fields":{"action":"1 Blue"}}
+{"turn":317,"fields":{"note":"With a current 6 penalty points, avoiding additional penalty points is the priority. Use Rainbow to secure placement priority and flexibility in choosing a color, then choose a stand with a safe total when placing."}}
+{"turn":318,"fields":{"action":"6 Rainbow"}}
+{"turn":319,"fields":{"note":"P16 adds 6 to blue, bringing its total to 12 without penalty points, and saves the remaining low cards for later. Avoid red because it already totals 12."}}
+{"turn":320,"fields":{"action":"6 Blue"}}
+{"turn":321,"fields":{"note":"With 0 penalty points, the position is among the leaders. Adding 5 to blue safely brings its current total to 11, and the high weight can also move the placement order earlier."}}
+{"turn":322,"fields":{"action":"5 Blue"}}
+{"turn":323,"fields":{"note":"Blue currently totals 6, so adding 5 is safe, and raising the total to 11 creates an opportunity for another participant to receive penalty points when they later exceed the limit. Red and green are already risky with totals of 12 and 11."}}
+{"turn":324,"fields":{"action":"5 Blue"}}
+{"turn":325,"fields":{"note":"Red currently totals 12, so placing 0 incurs no penalty points. If another participant clears it first, that participant could receive substantial penalty points, which helps with survival."}}
+{"turn":326,"fields":{"action":"0 Red"}}
+{"turn":327,"fields":{"P02":"Rainbow","P16":"Blue","P01":"Blue","P15":"Blue","P14":"Blue","P10":"Green","P09":"Red"}}
+{"turn":329,"fields":{"note":"Blue currently totals 6, so placing a weight of 6 brings its total to 12 without collection. Choose blue because red or green would require collecting the existing cubes and receiving substantial penalty points."}}
+{"turn":330,"fields":{"action":"Blue"}}
+{"turn":331,"fields":{"color":"Blue"}}
+{"turn":332,"fields":{"note":"Placing on blue now ends with 2 penalty points for the 2 existing cubes. Passing is likely to mean collecting 3 cubes that will accumulate later and receiving 3 penalty points."}}
+{"turn":333,"fields":{"action":"Blue"}}
+{"turn":334,"fields":{"color":"Blue"}}
+{"turn":335,"fields":{"note":"Placing 5 on blue brings its total to 11, allowing a safe placement without penalty points."}}
+{"turn":336,"fields":{"action":"Blue"}}
+{"turn":337,"fields":{"color":"Blue"}}
+{"turn":338,"fields":{"note":"Placing on blue immediately means collecting the 2 existing cubes and receiving 2 penalty points. Pass and wait for the possibility that another participant clears the stand first."}}
+{"turn":339,"fields":{"action":"Pass"}}
+{"turn":340,"fields":{"note":"Blue currently totals 11, so placing a weight of 1 safely brings it to 12. There is no reason to pass."}}
+{"turn":341,"fields":{"action":"Blue"}}
+{"turn":342,"fields":{"color":"Blue"}}
+{"turn":343,"fields":{"note":"Green currently totals 11, so placing a weight of 0 incurs no penalty points. Placing now can increase the number of cubes when someone collects green later."}}
+{"turn":344,"fields":{"action":"Green"}}
+{"turn":345,"fields":{"color":"Green"}}
+{"turn":346,"fields":{"note":"Red currently totals 12, so placing a weight of 0 does not trigger collection. Adding a cube increases the chance that another participant will receive penalty points when clearing red later."}}
+{"turn":347,"fields":{"action":"Red"}}
+{"turn":348,"fields":{"color":"Red"}}
+{"turn":349,"fields":{"color":"Blue"}}
+{"turn":351,"fields":{"note":"Blue currently totals 5, so placing 4 safely brings it to 9. Placing a heavy card on red or green carries a high risk of collecting the existing cubes and receiving penalty points."}}
+{"turn":352,"fields":{"action":"4 Blue"}}
+{"turn":353,"fields":{"note":"Blue currently totals 5, so placing 5 does not trigger collection. A higher number of the same color is placed earlier and is more likely to be safe, while avoiding the immediate collection risk on red and green."}}
+{"turn":354,"fields":{"action":"5 Blue"}}
+{"turn":355,"fields":{"note":"Placing 1 on blue brings its current total to 6, so there are no immediate penalty points, and it does not increase the collection risk on other stands."}}
+{"turn":356,"fields":{"action":"1 Blue"}}
+{"turn":357,"fields":{"note":"Red currently totals 12, so placing there means collecting the 7 existing cubes, and green also totals 11, so 2 or more means collecting its 3 existing cubes. Blue totals 11 even with a 6, so it avoids penalty points while preserving chips of other colors."}}
+{"turn":358,"fields":{"action":"6 Blue"}}
+{"turn":359,"fields":{"note":"Blue currently totals 5, so placing 5 safely brings its total to 10, and the high card also moves the placement order earlier, increasing the likelihood of placing before other participants add cubes. Red is already at 12 and green at 11, so they are risky."}}
+{"turn":360,"fields":{"action":"5 Blue"}}
+{"turn":361,"fields":{"note":"Blue currently totals 5, so adding 5 safely brings it to 10. Adding to red immediately risks substantial penalty points, and green also requires collecting the existing cubes with anything other than 1."}}
+{"turn":362,"fields":{"action":"5 Blue"}}
+{"turn":363,"fields":{"note":"Placing 0 keeps the stand's total below 13, allowing penalty points to be avoided. Red already totals 12, so an opponent may end up clearing it later."}}
+{"turn":364,"fields":{"action":"0 Red"}}
+{"turn":365,"fields":{"P14":"Blue","P09":"Blue","P02":"Blue","P16":"Blue","P15":"Blue","P10":"Blue","P01":"Red"}}
+{"turn":367,"fields":{"note":"P14 receives no penalty points by placing 6 on blue because its total will be 11. Choose blue because green and red would require collecting the existing cubes."}}
+{"turn":368,"fields":{"action":"Blue"}}
+{"turn":369,"fields":{"color":"Blue"}}
+{"turn":370,"fields":{"note":"Placing on blue now means collecting only the 2 existing cubes for 2 penalty points. Passing risks collecting a larger pile after other participants place, so place immediately."}}
+{"turn":371,"fields":{"action":"Blue"}}
+{"turn":372,"fields":{"color":"Blue"}}
+{"turn":373,"fields":{"note":"Only 5 currently remains on blue, so adding a weight of 5 brings its total to 10 without triggering collection. There is no reason to pass, so place on blue."}}
+{"turn":374,"fields":{"action":"Blue"}}
+{"turn":375,"fields":{"color":"Blue"}}
+{"turn":376,"fields":{"note":"Collecting the 2 existing cubes on blue and finishing with 2 penalty points is more advantageous than also collecting cubes that might accumulate after passing."}}
+{"turn":377,"fields":{"action":"Blue"}}
+{"turn":378,"fields":{"color":"Blue"}}
+{"turn":379,"fields":{"note":"Blue currently has only 5, so placing a weight of 4 safely brings its total to 9 without penalty points."}}
+{"turn":380,"fields":{"action":"Blue"}}
+{"turn":381,"fields":{"color":"Blue"}}
+{"turn":382,"fields":{"note":"Placing 1 on blue brings its total to 10, so there are no immediate penalty points. There is no clear advantage to passing, and even adding a cube carries little risk of hurting the current competition for rank."}}
+{"turn":383,"fields":{"action":"Blue"}}
+{"turn":384,"fields":{"color":"Blue"}}
+{"turn":385,"fields":{"note":"Red currently totals 12, so placing a weight of 0 incurs no penalty points. Place safely and save this round's opportunity to pass."}}
+{"turn":386,"fields":{"action":"Red"}}
+{"turn":387,"fields":{"color":"Red"}}
+{"turn":389,"fields":{"note":"Green totals 11, so placing 1 safely brings it to 12. Even 1 exceeds the limit on red, and no blue chips remain."}}
+{"turn":390,"fields":{"action":"1 Green"}}
+{"turn":391,"fields":{"note":"Placing 2 on blue safely brings its total to 12, leaving the risk of clearing the stand to a participant who later adds 1 or more. Avoid red because it is already at 12."}}
+{"turn":392,"fields":{"action":"2 Blue"}}
+{"turn":393,"fields":{"note":"Green currently totals 11, so placing 1 safely brings it to 12. If a participant placing afterward exceeds the total limit, that participant can be made to collect the existing cubes."}}
+{"turn":394,"fields":{"action":"1 Green"}}
+{"turn":395,"fields":{"note":"Placing 1 on green brings its total to 12, avoiding penalty points this time while bringing the collection pile to 4 cubes if the next participant places a weight of 1 or more. Any card on red immediately triggers collection."}}
+{"turn":396,"fields":{"action":"1 Green"}}
+{"turn":397,"fields":{"note":"For red, even 2 collects the 8 existing cubes, while for green, 2 collects 3 cubes. The remaining Rainbow chip can be used to choose blue, so playing 2 allows an immediate, safe placement without penalty points."}}
+{"turn":398,"fields":{"action":"2 Rainbow"}}
+{"turn":399,"fields":{"note":"Green is currently at 11, so placing 2 first means collecting the 3 existing cubes and receiving 3 penalty points. A larger number causes the same loss, while placing later with a lower card leaves a chance to avoid penalty points if an earlier participant clears green."}}
+{"turn":400,"fields":{"action":"2 Green"}}
+{"turn":401,"fields":{"note":"With 6 penalty points, avoiding additional penalty points is the priority. Blue currently totals 10, so adding 1 brings it to 11 and leaves the largest safety margin."}}
+{"turn":402,"fields":{"action":"1 Blue"}}
+{"turn":403,"fields":{"P10":"Rainbow","P01":"Blue","P14":"Green","P16":"Green","P15":"Green","P09":"Green","P02":"Blue"}}
+{"turn":405,"fields":{"note":"Even adding 2 to blue brings the total to 12, so it will not trigger an immediate collection. Red or green carries a high risk of triggering a collection and receiving penalty points equal to the number of existing cubes."}}
+{"turn":406,"fields":{"action":"Blue"}}
+{"turn":407,"fields":{"color":"Blue"}}
+{"turn":408,"fields":{"note":"Placing on blue means collecting the 4 existing cubes and receiving 4 penalty points. Pass to let P01 handle it first, then look for an opportunity to place safely."}}
+{"turn":409,"fields":{"action":"Pass"}}
+{"turn":410,"fields":{"note":"Placing on green immediately means collecting the 3 existing cubes and receiving 3 penalty points. Pass to place later, leaving a chance that green will be cleared beforehand."}}
+{"turn":411,"fields":{"action":"Pass"}}
+{"turn":412,"fields":{"note":"Green totals 11, so even adding a weight of 1 brings it to 12 and is safe. There is no reason to pass."}}
+{"turn":413,"fields":{"action":"Green"}}
+{"turn":414,"fields":{"color":"Green"}}
+{"turn":415,"fields":{"note":"Placing on green now means collecting the 4 existing cubes and receiving 4 penalty points. Pass and wait for the possibility that another participant clears green first."}}
+{"turn":416,"fields":{"action":"Pass"}}
+{"turn":417,"fields":{"note":"Green totals 12, so placing now means collecting the 4 existing cubes and receiving 4 penalty points. Pass in hopes that another participant handles it first."}}
+{"turn":418,"fields":{"action":"Pass"}}
+{"turn":419,"fields":{"note":"Blue already totals 12, so placing a weight of 1 means collecting the 4 existing cubes and receiving penalty points. Even if I pass now, I will be the first to place again, so the situation will not improve."}}
+{"turn":420,"fields":{"action":"Blue"}}
+{"turn":421,"fields":{"color":"Blue"}}
+{"turn":422,"fields":{"color":"Green"}}
+{"turn":423,"fields":{"color":"Green"}}
+{"turn":424,"fields":{"color":"Green"}}
+{"turn":425,"fields":{"color":"Blue"}}
+{"turn":427,"fields":{"note":"Any positive-number card on red means collecting the 8 existing cubes, creating a risk of a large penalty. The blue chip has already been used twice this cycle, and green 4 raises the total to 8 while avoiding penalty points this time."}}
+{"turn":428,"fields":{"action":"4 Green"}}
+{"turn":429,"fields":{"note":"Red has 8 existing cubes, so a collection would carry a large penalty. Placing 3 on green brings the current total to 7, so it will not trigger an immediate collection and allows a larger card to be saved."}}
+{"turn":430,"fields":{"action":"3 Green"}}
+{"turn":431,"fields":{"note":"Red totals 12, so placing there means collecting the 8 existing cubes. Green totals 4, so adding 5 is safe, and the high card can also move the placement earlier in the order."}}
+{"turn":432,"fields":{"action":"5 Green"}}
+{"turn":433,"fields":{"note":"Red currently totals 12, so placing there risks an immediate large penalty. Green totals 4, so adding 4 brings it to 8, and the high card can also move the placement earlier in the order."}}
+{"turn":434,"fields":{"action":"4 Green"}}
+{"turn":435,"fields":{"note":"Rainbow allows an earlier placement, so choosing blue and raising its total from 3 to 7 is safe. Avoid red, which is already at 12, and avoid increasing congestion on green."}}
+{"turn":436,"fields":{"action":"4 Rainbow"}}
+{"turn":437,"fields":{"note":"Red totals 12, so placing 1 or more immediately clears the existing cubes and incurs a large penalty. Green totals 4, so adding 4 is safe and leaves an opponent with the burden of clearing it later."}}
+{"turn":438,"fields":{"action":"4 Green"}}
+{"turn":439,"fields":{"note":"Red totals 12, so placing 0 is safe without penalty points, and whoever clears the stand will receive penalty points equal to the number of existing cubes."}}
+{"turn":440,"fields":{"action":"0 Red"}}
+{"turn":441,"fields":{"P16":"Rainbow","P14":"Green","P09":"Green","P02":"Green","P01":"Green","P10":"Green","P15":"Red"}}
+{"turn":443,"fields":{"note":"Placing on green brings the total to 8, and when P14, who also chose green, subsequently places a weight of 5, P14 will collect the 4 existing cubes. I can induce penalty points for an opponent without receiving any myself."}}
+{"turn":444,"fields":{"action":"Green"}}
+{"turn":445,"fields":{"color":"Green"}}
+{"turn":446,"fields":{"note":"Green totals 8, so placing now means collecting the 4 existing cubes and receiving 4 penalty points. Passing may allow another participant's placement to clear some of the existing cubes, reducing the loss."}}
+{"turn":447,"fields":{"action":"Pass"}}
+{"turn":448,"fields":{"note":"If I place my cube on the green base now, P02 is likely to clear the stack and receive 5 penalty points. If I pass, P01 is more likely to clear it first, which helps narrow the gap with the leader. My own placement may be safe afterward."}}
+{"turn":449,"fields":{"action":"Pass"}}
+{"turn":450,"fields":{"note":"Green currently totals 8, so even adding a weight of 4 brings it to 12 without triggering a collection. Place safely on green instead of passing."}}
+{"turn":451,"fields":{"action":"Green"}}
+{"turn":452,"fields":{"color":"Green"}}
+{"turn":453,"fields":{"note":"Green already totals 12, so placing now means collecting the 5 existing cubes and receiving a large penalty. Pass first and see whether another placement clears the stand."}}
+{"turn":454,"fields":{"action":"Pass"}}
+{"turn":455,"fields":{"note":"Green currently totals 12, so placing 3 means collecting the 5 existing cubes and receiving 5 penalty points. Pass and wait to see whether the collection risk decreases."}}
+{"turn":456,"fields":{"action":"Pass"}}
+{"turn":457,"fields":{"note":"Red totals 12, so placing a weight of 0 is safe and incurs no penalty points."}}
+{"turn":458,"fields":{"action":"Red"}}
+{"turn":459,"fields":{"color":"Red"}}
+{"turn":460,"fields":{"color":"Green"}}
+{"turn":461,"fields":{"color":"Green"}}
+{"turn":462,"fields":{"color":"Green"}}
+{"turn":463,"fields":{"color":"Green"}}
+{"turn":465,"fields":{"note":"Red totals 12, so placing there means collecting the 9 existing cubes. Choosing 3 to delay placement leaves a slightly greater chance that someone will clear red first."}}
+{"turn":466,"fields":{"action":"3 Red"}}
+{"turn":467,"fields":{"note":"Green currently totals 5, so adding 3 brings it to 8, and the higher weight can also move the placement earlier in the order. Red has many existing cubes, so a collection carries a risk of a large penalty."}}
+{"turn":468,"fields":{"action":"3 Green"}}
+{"turn":469,"fields":{"note":"Green currently totals 5, so adding 3 brings it to a safe 8. It is also more likely to be placed before 2, while red totals 12, so placing there means collecting the existing cubes."}}
+{"turn":470,"fields":{"action":"3 Green"}}
+{"turn":471,"fields":{"note":"Red totals 12, so placing there immediately incurs a large penalty. Placing 1 on green brings the current total to a safe 6, and even with earlier placements added, it can lower the risk of triggering a clearing compared with 3."}}
+{"turn":472,"fields":{"action":"1 Green"}}
+{"turn":473,"fields":{"note":"Green currently totals 5, so placing 3 brings the total to a safe 8. Red has many existing cubes, so placing there incurs a large penalty."}}
+{"turn":474,"fields":{"action":"3 Green"}}
+{"turn":475,"fields":{"note":"Red already totals 12, so placing there means collecting a large pile. Blue allows a safe placement, and adding 3 increases the chance that the next participant will trigger a collection."}}
+{"turn":476,"fields":{"action":"3 Blue"}}
+{"turn":477,"fields":{"note":"Red totals 12, so placing either option first means collecting the 9 existing cubes. Playing 4 means placing later than 5, increasing the chance that someone else will collect red first."}}
+{"turn":478,"fields":{"action":"4 Red"}}
+{"turn":479,"fields":{"P10":"Red","P14":"Red","P02":"Green","P16":"Green","P15":"Green","P09":"Blue","P01":"Green"}}
+{"turn":481,"fields":{"note":"Placing on red now means collecting the 9 existing cubes and receiving 9 penalty points. Passing may allow P14 to collect red afterward, avoiding the risk."}}
+{"turn":482,"fields":{"action":"Pass"}}
+{"turn":483,"fields":{"note":"Placing on red means collecting the 9 existing cubes and receiving 9 penalty points. Pass to leave a chance that another participant clears red first."}}
+{"turn":484,"fields":{"action":"Pass"}}
+{"turn":485,"fields":{"note":"Green currently totals 5, so even adding a weight of 3 brings it to 8 without triggering a collection. Place safely to avoid additional penalty points."}}
+{"turn":486,"fields":{"action":"Green"}}
+{"turn":487,"fields":{"color":"Green"}}
+{"turn":488,"fields":{"note":"Green totals 11, so if I place now, I will collect the 3 existing cubes and receive 3 penalty points. If I pass, the green 3 behind me could trigger the collection first, allowing me to avoid penalty points."}}
+{"turn":489,"fields":{"action":"Pass"}}
+{"turn":490,"fields":{"note":"Green currently totals 8, so placing a weight of 3 brings the total to a safe 11. There is no benefit to passing."}}
+{"turn":491,"fields":{"action":"Green"}}
+{"turn":492,"fields":{"color":"Green"}}
+{"turn":493,"fields":{"note":"Blue currently totals 3, so placing a weight of 3 avoids penalty points. Place safely instead of passing."}}
+{"turn":494,"fields":{"action":"Blue"}}
+{"turn":495,"fields":{"color":"Blue"}}
+{"turn":496,"fields":{"note":"Green currently totals 11, so even adding a weight of 1 brings it to a safe 12. Placing with certainty is better than any benefit from passing and waiting."}}
+{"turn":497,"fields":{"action":"Green"}}
+{"turn":498,"fields":{"color":"Green"}}
+{"turn":499,"fields":{"color":"Green"}}
+{"turn":500,"fields":{"color":"Red"}}
+{"turn":501,"fields":{"color":"Red"}}
+{"turn":503,"fields":{"note":"Red currently totals 7, so placing 4 incurs no penalty points. Place safely according to the remaining submission options."}}
+{"turn":504,"fields":{"action":"4 Red"}}
+{"turn":505,"fields":{"note":"Red currently totals 7, so adding 2 brings it to 9 with no collection risk. Avoid penalty points in the final round."}}
+{"turn":506,"fields":{"action":"2 Red"}}
+{"turn":507,"fields":{"note":"Red totals 7, so adding a weight of 2 is safe without penalty points. Maintain the current tied position at 13 points in the final round."}}
+{"turn":508,"fields":{"action":"2 Red"}}
+{"turn":509,"fields":{"note":"Red currently totals 7, so placing a weight of 3 is safe."}}
+{"turn":510,"fields":{"action":"3 Red"}}
+{"turn":511,"fields":{"note":"With 13 penalty points currently, the lower ranks are close. Red totals 7, so placing 2 is safe and avoids immediate penalty points."}}
+{"turn":512,"fields":{"action":"2 Red"}}
+{"turn":513,"fields":{"note":"Red currently totals 7, so placing 2 does not trigger a collection. This choice does not increase the current penalty points."}}
+{"turn":514,"fields":{"action":"2 Red"}}
+{"turn":515,"fields":{"note":"5 is the remaining card, and the red chip is also available. Bringing the red total to 12 lets me avoid taking penalty points immediately while leaving a risk of collection later."}}
+{"turn":516,"fields":{"action":"5 Red"}}
+{"turn":517,"fields":{"P10":"Red","P14":"Red","P01":"Red","P02":"Red","P16":"Red","P15":"Red","P09":"Red"}}
+{"turn":519,"fields":{"note":"The current red total is 7, and placing 5 would only bring it to 12, so it can be placed without penalty points. Passing would make the subsequent course uncertain, so I will safely place it now."}}
+{"turn":520,"fields":{"action":"Red"}}
+{"turn":521,"fields":{"color":"Red"}}
+{"turn":522,"fields":{"note":"Placing on red now means collecting the 3 existing cubes and taking 3 penalty points. Passing increases the likelihood of placing last after more cubes have accumulated, which could make the loss greater."}}
+{"turn":523,"fields":{"action":"Red"}}
+{"turn":524,"fields":{"color":"Red"}}
+{"turn":525,"fields":{"note":"Even placing 3 on red only brings the total to 7, so it is safe, and it can increase the number of cubes cleared later to give an opponent more penalty points."}}
+{"turn":526,"fields":{"action":"Red"}}
+{"turn":527,"fields":{"color":"Red"}}
+{"turn":528,"fields":{"note":"Red currently totals 7, so adding weight 2 brings it to 9 without triggering collection. Place safely, with no reason to pass."}}
+{"turn":529,"fields":{"action":"Red"}}
+{"turn":530,"fields":{"color":"Red"}}
+{"turn":531,"fields":{"note":"The current red total is 9, and adding weight 2 only brings it to 11, so it can be placed without penalty points. Safe immediate placement is better than passing."}}
+{"turn":532,"fields":{"action":"Red"}}
+{"turn":533,"fields":{"color":"Red"}}
+{"turn":534,"fields":{"note":"Red totals 11, so placing now means collecting the 4 existing cubes and taking 4 penalty points. Pass to let P09 place first, aiming for a chance that the stand will be emptied."}}
+{"turn":535,"fields":{"action":"Pass"}}
+{"turn":536,"fields":{"note":"Whether placing on red or passing, the passing order means P09 will place before P15 and collect the 4 existing cubes. It is difficult to change the rankings, and the outcome is the same, so I will place immediately."}}
+{"turn":537,"fields":{"action":"Red"}}
+{"turn":538,"fields":{"color":"Red"}}
+{"turn":539,"fields":{"color":"Red"}}
