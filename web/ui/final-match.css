@@ -6,6 +6,7 @@
 .final-board .final-board-label { font-size: 14px; font-weight: 700; }
 .final-board .final-board-small { font-size: 10px; fill: #c0cbd7; }
 .final-board .final-card-name { font-size: 18px; font-weight: 700; }
+.final-board .final-movement-label { font-size: 10px; fill: #dce3e8; }
 .final-board .final-piece-letter { font-size: 23px; font-weight: 700; fill: #263039; }
 .final-board .final-link-glyph { font-size: 18px; font-weight: 700; fill: #13202b; }
 .final-board .final-light-glyph { fill: #fff; }

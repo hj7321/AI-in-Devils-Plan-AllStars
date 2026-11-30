@@ -61,6 +61,72 @@ function render(steps, {language = "ko", view = "public", frame = steps.length, 
   return api[language].render({id: "final-demo", match: {format: "match", game: title, players, steps, final_scores: finalScores}, frame, view, selected, choosePlayer: noop, chooseView: noop, seek: noop, mode: "paused"});
 }
 const indexOf = (type, nth = 0) => steps.map((step, index) => [step.events[0].msg_type, index + 1]).filter(([t]) => t === type)[nth]?.[1];
+
+test("ko/en: all five public animal cards draw exact movement patterns and keep hidden orders undisclosed", () => {
+  // Independent expected destinations: do not import the engine's geometry.
+  const destinations = {
+    rat: [[-1, 0], [0, -1], [0, 1], [1, 0]],
+    horse: [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]],
+    monkey: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]],
+    elephant: [[-2, -2], [-2, 2], [-1, -1], [-1, 1], [1, -1], [1, 1], [2, -2], [2, 2]],
+    giraffe: [[-2, 0], [0, -2], [0, 2], [2, 0]],
+  };
+  const descendants = (node) => Array.isArray(node) ? node.flatMap(descendants)
+    : node && typeof node === "object" ? [node, ...descendants(node.props?.children)] : [];
+  const sorted = (points) => points.map((point) => point.join(",")).sort();
+  const beforeReveal = janggi.slice(0, janggi.findIndex((step) => step.events[0].msg_type === "janggi_card"));
+  for (const language of ["ko", "en"]) {
+    for (const view of ["public", "P01", "P02", "operator"]) {
+      assert.doesNotMatch(render(beforeReveal, {language, view}), /data-movement-card=/,
+        `${language}/${view}: a private order must not reveal a movement diagram`);
+    }
+    for (const [card, expected] of Object.entries(destinations)) {
+      const diagram = api[language].JanggiMovementDiagram({card, color: "#9dd6ff"});
+      assert.equal(diagram.type, "g");
+      assert.equal(diagram.props["data-movement-card"], card);
+      const mode = ["horse", "giraffe"].includes(card) ? "jump" : "walk";
+      assert.equal(diagram.props["data-move-mode"], mode);
+      const nodes = descendants(diagram);
+      const targets = nodes.filter((node) => node.props?.["data-move-dx"] !== undefined || node.props?.["data-move-dy"] !== undefined);
+      const actual = targets.map(({props}) => {
+        const dx = props["data-move-dx"], dy = props["data-move-dy"];
+        assert.ok(Number.isInteger(dx) && Number.isInteger(dy), `${card}: integer destination offsets`);
+        assert.ok((dx !== 0 || dy !== 0) && Math.abs(dx) <= 2 && Math.abs(dy) <= 2);
+        return [dx, dy];
+      });
+      assert.deepEqual(sorted(actual), sorted(expected), `${language}/${card}: exact destinations without duplicates`);
+      const origins = nodes.filter((node) => [true, "true"].includes(node.props?.["data-move-origin"]));
+      assert.equal(origins.length, 1, `${card}: one current-position marker`);
+      assert.equal(origins[0].type, "circle");
+      const targetNodes = new Set(targets.flatMap(descendants));
+      const grid = nodes.filter((node) => node.type === "rect" && !targetNodes.has(node));
+      assert.equal(grid.length, 25, `${card}: five by five grid`);
+      const centers = (axis, size) => [...new Set(grid.map(({props}) => Number(props[axis]) + Number(props[size]) / 2))].sort((a, b) => a - b);
+      const xs = centers("x", "width"), ys = centers("y", "height");
+      assert.equal(xs.length, 5);
+      assert.equal(ys.length, 5);
+      assert.equal(Number(origins[0].props.cx ?? 0), xs[2], `${card}: marker centered horizontally`);
+      assert.equal(Number(origins[0].props.cy ?? 0), ys[2], `${card}: marker centered vertically`);
+      for (const target of targets) {
+        const marker = descendants(target).find((node) => node.type === "rect");
+        assert.ok(marker, `${card}: visible destination marker`);
+        assert.equal(Number(marker.props.x) + Number(marker.props.width) / 2,
+          xs[2] + target.props["data-move-dx"] * (xs[3] - xs[2]));
+        assert.equal(Number(marker.props.y) + Number(marker.props.height) / 2,
+          ys[2] + target.props["data-move-dy"] * (ys[3] - ys[2]));
+      }
+      const dashed = nodes.some((node) => node.props?.strokeDasharray != null && node.props.strokeDasharray !== "none");
+      assert.equal(dashed, mode === "jump", `${card}: only jumping paths are dashed`);
+      const revealed = [...beforeReveal, event("janggi_card", {game: 1, round: 1, player: "P01", card, remaining: 5})];
+      const html = render(revealed, {language, view: "public"});
+      assert.match(html, new RegExp(`data-current-card="${card}"`));
+      assert.match(html, new RegExp(`data-movement-card="${card}"`));
+      assert.equal((html.match(/data-movement-card=/g) ?? []).length, 1, "only the publicly revealed card has a diagram");
+    }
+    assert.equal(api[language].JanggiMovementDiagram({card: "unknown", color: "#9dd6ff"}), null);
+  }
+});
+
 for (const language of ["ko", "en"]) {
   test(`${language}: every prefix and perspective renders only state already recorded, from frame zero through champion`, () => {
     for (const view of ["public", "P01", "P02", "operator"]) for (let frame = 0; frame <= steps.length; frame++) {

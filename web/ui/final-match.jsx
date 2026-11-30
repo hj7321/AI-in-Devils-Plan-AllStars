@@ -151,6 +151,41 @@ export function finalActionText(phase, action) {
 }
 
 const boardColors = ["#ffb1ab", "#9dd6ff"];
+const janggiDirections = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const janggiDiagonals = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+const janggiMovement = {
+  rat: {steps: janggiDirections, label: () => tr("상하좌우 1칸", "1 orthogonal cell")},
+  horse: {steps: [[-2, -1], [-1, -2], [1, -2], [2, -1], [2, 1], [1, 2], [-1, 2], [-2, 1]], jump: true, label: () => tr("L자 점프", "L-shaped jump")},
+  monkey: {steps: [...janggiDirections, ...janggiDiagonals], label: () => tr("주변 8방향 1칸", "1 cell in 8 directions")},
+  elephant: {steps: [...janggiDiagonals, ...janggiDiagonals.map(([x, y]) => [x * 2, y * 2])], label: () => tr("대각선 1~2칸", "1–2 diagonal cells"), note: () => tr("중간 말 통과 불가", "Cannot cross pieces")},
+  giraffe: {steps: janggiDirections.map(([x, y]) => [x * 2, y * 2]), jump: true, label: () => tr("상하좌우 2칸 점프", "Jump 2 orthogonal cells")},
+};
+
+export function JanggiMovementDiagram({card, color = "#f4d59b"}) {
+  const movement = janggiMovement[card];
+  if (!movement) return null;
+  return <g className="janggi-movement" role="img" aria-label={`${cardNames[card]} · ${movement.label()}`} data-movement-card={card} data-move-mode={movement.jump ? "jump" : "walk"}>
+    <title>{`${cardNames[card]} · ${movement.label()}${movement.note ? ` · ${movement.note()}` : ""}`}</title>
+    {Array.from({length: 25}, (_, i) => <rect key={i} x={(i % 5 - 2) * 20 - 9} y={(Math.floor(i / 5) - 2) * 20 - 9} width="18" height="18" fill="#1a2530" stroke="#435263" />)}
+    {movement.steps.map(([dx, dy]) => {
+      const x = dx * 20, y = dy * 20;
+      const bend = card === "horse" ? Math.abs(dx) === 2 ? [x, 0] : [0, y] : [0, 0];
+      return <polyline key={`${dx},${dy}`} points={`0,0 ${bend.join(",")} ${x},${y}`} fill="none" stroke={color} strokeWidth="2" strokeDasharray={movement.jump ? "3 3" : undefined} opacity=".7" />;
+    })}
+    {movement.steps.map(([dx, dy]) => {
+      const x = dx * 20, y = dy * 20;
+      const vx = card === "horse" && Math.abs(dy) === 2 ? x : card === "horse" ? 0 : x;
+      const vy = card === "horse" && Math.abs(dx) === 2 ? y : card === "horse" ? 0 : y;
+      const length = Math.hypot(vx, vy), ux = vx / length, uy = vy / length;
+      return <g key={`${dx},${dy}`} data-move-dx={dx} data-move-dy={dy}>
+        <rect x={x - 8} y={y - 8} width="16" height="16" fill={color} />
+        <path d={`M${x + ux * 5},${y + uy * 5} L${x - ux * 4 - uy * 4},${y - uy * 4 + ux * 4} L${x - ux * 4 + uy * 4},${y - uy * 4 - ux * 4}Z`} fill="#18212b" />
+      </g>;
+    })}
+    <circle data-move-origin="true" r="6" fill="#f7efd7" stroke="#18212b" strokeWidth="2" />
+  </g>;
+}
+
 function JanggiBoard({state, players}) {
   const move = state.janggiMove;
   return <g data-final-board="card_janggi" data-board-size="5x6">
@@ -168,10 +203,15 @@ function JanggiBoard({state, players}) {
       <text x={x} y={y + 6} className="final-piece-letter">{piece.kind === "king" ? "K" : "P"}</text>
     </g>;})}
     {players.map((player, i) => {const card = state.janggiCards?.[player]; return <g key={player}>
-      <rect x={i ? 472 : 22} y="145" width="146" height="113" fill="#263341" stroke={boardColors[i]} strokeWidth="3" />
-      <text x={i ? 545 : 95} y="168" className="final-board-label">{player}</text>
-      <text x={i ? 545 : 95} y="201" className="final-card-name" data-current-card={card?.card}>{card ? cardNames[card.card] ?? card.card : "?"}</text>
-      <text x={i ? 545 : 95} y="231" className="final-board-small">{card ? tr(`${card.remaining}장 남음`, `${card.remaining} left`) : tr("공개 대기", "Awaiting reveal")}</text>
+      <rect x={i ? 472 : 22} y="90" width="146" height="274" fill="#263341" stroke={boardColors[i]} strokeWidth="3" />
+      <text x={i ? 545 : 95} y="115" className="final-board-label">{player}</text>
+      <text x={i ? 545 : 95} y="144" className="final-card-name" data-current-card={card?.card}>{card ? cardNames[card.card] ?? card.card : "?"}</text>
+      <g transform={`translate(${i ? 545 : 95},210)`}><JanggiMovementDiagram card={card?.card} color={boardColors[i]} /></g>
+      {janggiMovement[card?.card] && <>
+        <text x={i ? 545 : 95} y="286" className="final-movement-label">{janggiMovement[card.card].label()}</text>
+        {janggiMovement[card.card].note && <text x={i ? 545 : 95} y="304" className="final-movement-label">{janggiMovement[card.card].note()}</text>}
+      </>}
+      <text x={i ? 545 : 95} y="340" className="final-board-small">{card ? tr(`${card.remaining}장 남음`, `${card.remaining} left`) : tr("공개 대기", "Awaiting reveal")}</text>
     </g>;})}
   </g>;
 }
