@@ -35,11 +35,21 @@ DAY_THREE_MAIN = "3일차 메인 매치 · 보석 암시장"
 DAY_THREE_PRISON = "3일차 감옥 매치 · 돼지 저금통"
 DAY_FOUR_MAIN = "4일차 메인 매치 · 경매 빙고"
 DAY_FOUR_PRISON = "4일차 감옥 매치 · 벽바둑 2"
+DAY_FIVE_MAIN = "5일차 메인 매치 · 히든 워드"
+DAY_FIVE_PRISON = "5일차 감옥 매치 · 수식의 탑"
+DAY_SIX_MAIN = "6일차 메인 매치 · HIT, STAY"
+DAY_SIX_PRISON = "6일차 감옥 매치 · 그라데이션"
+FINAL_ONE = "7일차 결승 1경기 · 카드 장기"
+FINAL_TWO = "7일차 결승 2경기 · 컬러 링크"
+FINAL_THREE = "7일차 결승 3경기 · 수식 신호등"
 FIRST_EXILE = "유배지 매치 1 · 피스 퍼즐"
 SECOND_EXILE = "유배지 매치 2 · 달라진 그림 찾기"
 THIRD_EXILE = "유배지 매치 3 · 비밀 코드"
 FOURTH_EXILE = "유배지 매치 4 · 울타리 치기"
 FIFTH_EXILE = "유배지 매치 5 · 대칭 퍼즐"
+SIXTH_EXILE = "유배지 매치 6 · 만국기"
+SEVENTH_EXILE = "유배지 매치 7 · 네모 세기"
+EIGHTH_EXILE = "유배지 매치 8 · 포인트 오목"
 
 
 def canonical_game_title(title: str) -> str:
@@ -50,6 +60,8 @@ def canonical_game_title(title: str) -> str:
 PRISON_STAGES = {
     DAY_ONE_MAIN: (DAY_ONE_PRISON, 7), DAY_TWO_MAIN: (DAY_TWO_PRISON, 6), DAY_THREE_MAIN: (DAY_THREE_PRISON, 4),
     DAY_FOUR_MAIN: (DAY_FOUR_PRISON, 3),
+    DAY_FIVE_MAIN: (DAY_FIVE_PRISON, (3, 2)),
+    DAY_SIX_MAIN: (DAY_SIX_PRISON, (3, 2)),
 }
 RELATIONSHIP_EVIDENCE = {
     "room_move", "teams", "rectangle_result", "team_vote", "choice_4_result", "grass_choices", "grass_placement",
@@ -57,6 +69,8 @@ RELATIONSHIP_EVIDENCE = {
     "gem_auction", "gem_swap", "gem_bonus", "gem_reveal", "gem_card", "gem_peek", "gem_final",
     "pig_deposit", "pig_claim", "pig_doubt", "pig_replace", "pig_reset", "pig_challenge", "pig_reset_vote",
     "bingo_shapes", "bingo_result", "bingo_reveal", "bingo_submission",
+    "word_similarity", "word_clue", "word_verdict", "word_final",
+    "hit_interest", "hit_bet", "hit_showdown", "hit_bust",
 }
 
 
@@ -105,6 +119,7 @@ class Match:
         self.resume_log = resume_log
         self.count_calls = count_calls
         self.model_observations: Callable[[str, list[Message]], list[Message]] | None = None
+        self.previous_result: dict | None = None
         self.legacy = (LegacyDecisions(resume_log.events)
                        if resume_log and resume_log.resume and not resume_log.journal.remaining else None)
         previous = relationships or {}
@@ -469,7 +484,8 @@ def inherited_players(main_path: Path, main_title: str,
     prison_title, prison_seats = PRISON_STAGES[main_title]
     prison_start, prison, prison_relationships = read_completed_match(prison_path, prison_title)
     expected_pieces = {name: pieces[name] for name in prison_players}
-    if (len(prison_players) != prison_seats or sorted(prison_start["players"]) != sorted(prison_players) or
+    seat_counts = (prison_seats,) if isinstance(prison_seats, int) else prison_seats
+    if (len(prison_players) not in seat_counts or sorted(prison_start["players"]) != sorted(prison_players) or
             (main_title == DAY_ONE_MAIN and prison_start["players"][0] != prison_players[0]) or
             prison_start["pieces"] != expected_pieces):
         raise ValueError(f"{prison_title}의 참가자, 순서 규칙과 시작 피스가 메인 매치 결과와 일치해야 합니다.")
@@ -506,7 +522,8 @@ def parse_group_image_model(value: str) -> tuple[str | None, str, str, str, str 
 def run_cli(play, *, title: str, seats: int | tuple[int, ...],
             previous_main: str | None = None, after_prison: bool = False,
             guest: str | None = None, exile_roster: bool = False,
-            previous_exile: str | None = None, argv=None) -> None:
+            previous_exile: str | None = None, returnee: bool = False,
+            previous_match: str | None = None, argv=None) -> None:
     seat_counts = (seats,) if isinstance(seats, int) else seats
     roster_args = seat_counts[0] if len(seat_counts) == 1 else "+"
     parser = argparse.ArgumentParser(description=title)
@@ -518,11 +535,17 @@ def run_cli(play, *, title: str, seats: int | tuple[int, ...],
                             help="유배지 참가자가 모이는 시점까지, 1일차 메인부터 순서대로 완료 기록 지정")
     if previous_exile:
         parser.add_argument("--from-exile", type=Path, help=f"완료된 {previous_exile}의 events.jsonl")
+    if returnee:
+        parser.add_argument("--returnee", metavar="ID", help="유배지 최종 생존자 ID를 지정하여 합류")
+        parser.add_argument("--returnee-pieces", type=int, metavar="N", help="복귀자의 시작 피스 (기본값 1)")
+        parser.add_argument("--from-returnee", type=Path, help="완료된 포인트 오목 결과에서 복귀자와 피스 5개를 이어받습니다.")
     if previous_main:
         parser.add_argument("--from-main", type=Path, help=f"완료된 {previous_main}의 events.jsonl")
     if after_prison:
         prison_title, _ = PRISON_STAGES[previous_main]
         parser.add_argument("--from-prison", type=Path, help=f"같은 실행의 완료된 {prison_title} events.jsonl")
+    if previous_match:
+        parser.add_argument("--from-match", type=Path, help=f"완료된 {previous_match} events.jsonl")
     parser.add_argument("--output", type=Path, help="플레이 기록을 담을 운영자용 events.jsonl 파일의 경로")
     parser.add_argument("--resume", action="store_true", help="--output에 지정한 중단된 매치의 기록에서 이어서 실행")
     parser.add_argument("--model", help="참가자에게 사용할 모델")
@@ -571,27 +594,49 @@ def run_cli(play, *, title: str, seats: int | tuple[int, ...],
             model_name = DEFAULT_MODELS[provider]
         main_path = getattr(args, "from_main", None)
         prison_path = getattr(args, "from_prison", None)
+        match_path = getattr(args, "from_match", None)
         source_matches = getattr(args, "from_matches", None)
         exile_path = getattr(args, "from_exile", None)
-        inherited_roster = bool(main_path or source_matches)
+        inherited_roster = bool(main_path or source_matches or match_path)
         if after_prison and bool(main_path) != bool(prison_path):
             parser.error("연속 실행에는 --from-main과 --from-prison을 함께 지정하세요.")
         if previous_exile and bool(exile_path) != bool(source_matches):
             parser.error("다음 유배지 매치에는 --from-exile과 --from-matches를 함께 지정하세요.")
         relationships = {}
-        if source_matches:
+        previous_result = None
+        if match_path:
+            if args.players is not None or args.pieces is not None:
+                parser.error("--from-match로 참가자를 이어받을 때는 --players와 --pieces를 생략하세요.")
+            try:
+                start, previous_result, relationships = read_completed_match(match_path, previous_match)
+                if previous_result.get("series_complete"):
+                    raise ValueError("이미 두 경기를 이긴 우승자가 있어 결승전이 종료되었습니다.")
+                players = start["players"]
+                pieces = [previous_result["pieces"][name] for name in players]
+                if title in (FINAL_ONE, FINAL_TWO, FINAL_THREE):
+                    from .final_match.game import validate_previous
+                    validate_previous(previous_result, players, (FINAL_ONE, FINAL_TWO, FINAL_THREE).index(title) + 1)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                parser.error(f"이전 경기 결과를 읽을 수 없습니다. {error}")
+        elif source_matches:
             if args.players is not None or args.pieces is not None:
                 parser.error("--from-matches로 참가자를 이어받을 때는 --players와 --pieces를 생략하세요.")
             try:
                 from .exile_match.roster import (
                     collect_exile_players, collect_second_exile_players,
                     collect_third_exile_players, collect_fourth_exile_players, collect_fifth_exile_players,
+                    collect_sixth_exile_players, collect_seventh_exile_players, collect_eighth_exile_players,
                 )
 
                 collectors = {FIRST_EXILE: collect_second_exile_players, SECOND_EXILE: collect_third_exile_players,
-                              THIRD_EXILE: collect_fourth_exile_players, FOURTH_EXILE: collect_fifth_exile_players}
-                players = (collectors[previous_exile](exile_path, source_matches) if exile_path else
-                           collect_exile_players(source_matches))
+                              THIRD_EXILE: collect_fourth_exile_players, FOURTH_EXILE: collect_fifth_exile_players,
+                              FIFTH_EXILE: collect_sixth_exile_players, SIXTH_EXILE: collect_seventh_exile_players,
+                              SEVENTH_EXILE: collect_eighth_exile_players}
+                if previous_exile == FOURTH_EXILE and saved is not None and not saved.get("exile_schedule"):
+                    players = collect_fifth_exile_players(exile_path, source_matches, legacy=True)
+                else:
+                    players = (collectors[previous_exile](exile_path, source_matches) if exile_path else
+                               collect_exile_players(source_matches))
                 pieces = [0] * len(players)
             except (OSError, ValueError, KeyError, TypeError) as error:
                 parser.error(f"유배지 참가자를 읽을 수 없습니다. {error}")
@@ -607,6 +652,33 @@ def run_cli(play, *, title: str, seats: int | tuple[int, ...],
         else:
             players = args.players or [f"P{i:02}" for i in range(1, seat_counts[0] + 1)]
             pieces = args.pieces
+        returning = getattr(args, "returnee", None)
+        returning_pieces = getattr(args, "returnee_pieces", None)
+        returning_path = getattr(args, "from_returnee", None)
+        if returning_path:
+            if saved is None and (returning is not None or returning_pieces is not None):
+                parser.error("--from-returnee와 --returnee·--returnee-pieces를 함께 지정할 수 없습니다.")
+            try:
+                from .exile_match.roster import read_exile_returnee
+
+                resolved_player, resolved_pieces = read_exile_returnee(returning_path, main_path, prison_path)
+                if returning is not None and (returning, returning_pieces) != (resolved_player, resolved_pieces):
+                    raise ValueError("저장된 복귀자와 포인트 오목 결과가 다릅니다.")
+                returning, returning_pieces = resolved_player, resolved_pieces
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                parser.error(f"유배지 복귀자를 읽을 수 없습니다. {error}")
+        if returning_pieces is not None and not returning:
+            parser.error("--returnee-pieces에는 --returnee가 필요합니다.")
+        if returning:
+            if not main_path and args.players is None:
+                parser.error("--returnee에는 선행 기록 또는 --players 명단이 필요합니다.")
+            if returning in players:
+                parser.error("유배지 복귀자는 기존 생존자와 다른 ID여야 합니다.")
+            returning_pieces = 1 if returning_pieces is None else returning_pieces
+            if type(returning_pieces) is not int or returning_pieces < 0:
+                parser.error("복귀자의 시작 피스는 0 이상의 정수여야 합니다.")
+            pieces = [*(pieces if pieces is not None else [1] * len(players)), returning_pieces]
+            players = [*players, returning]
         if len(players) not in seat_counts:
             parser.error(f"이 매치는 참가자 {' 또는 '.join(map(str, seat_counts))}명이 필요합니다. 입력 {len(players)}명.")
         if any(not isinstance(name, str) or not name or any(char.isspace() for char in name)
@@ -698,7 +770,7 @@ def run_cli(play, *, title: str, seats: int | tuple[int, ...],
                 label = event.content.split("\n", 1)[0]
             elif event.msg_type in {"pig_turn", "wall_turn"}:
                 label = f"{json.loads(event.content)['turn']}턴"
-            elif event.msg_type in {"round", "market", "market_tick", "negotiation_round", "gem_round", "bingo_round"}:
+            elif event.msg_type in {"round", "market", "market_tick", "negotiation_round", "gem_round", "bingo_round", "tower_problem", "hit_round"}:
                 data = json.loads(event.content)
                 label = f"{data['round']}라운드"
                 if event.msg_type == "negotiation_round":
@@ -713,6 +785,7 @@ def run_cli(play, *, title: str, seats: int | tuple[int, ...],
         match = Match(players, seed, pieces=pieces, models=models, live_turns=model_turns if models else 0,
                       on_event=record_event if log is not None or models else None,
                       allow_review=allow_review, relationships=relationships, resume_log=log, count_calls=count_calls)
+        match.previous_result = previous_result
         header = {"type": "match", "game": saved["game"] if saved is not None else title,
                   "players": players, "seed": seed,
                   "pieces": match.pieces.copy(), "model": model_name, "effort": effort if models else None,
@@ -737,10 +810,24 @@ def run_cli(play, *, title: str, seats: int | tuple[int, ...],
             header["from_main"] = str(main_path)
         if prison_path:
             header["from_prison"] = str(prison_path)
+        if match_path:
+            header["from_match"] = str(match_path)
+        if title in (FINAL_ONE, FINAL_TWO, FINAL_THREE):
+            header["final_scores"] = (previous_result["scores"].copy() if previous_result is not None
+                                      else dict.fromkeys(players, 0))
         if source_matches:
             header["from_matches"] = [str(path) for path in source_matches]
         if exile_path:
             header["from_exile"] = str(exile_path)
+        if exile_roster and title in (FOURTH_EXILE, FIFTH_EXILE, SIXTH_EXILE, SEVENTH_EXILE, EIGHTH_EXILE):
+            if saved is None:
+                header["exile_schedule"] = "four_player_v1"
+            elif "exile_schedule" in saved:
+                header["exile_schedule"] = saved["exile_schedule"]
+        if returning:
+            header.update(returnee=returning, returnee_pieces=returning_pieces)
+        if returning_path:
+            header["from_returnee"] = str(returning_path)
         try:
             if log is not None:
                 log.write(header)
@@ -795,7 +882,7 @@ def restore_resume_args(args, saved: dict, *, guest: str | None = None) -> None:
             raise ValueError(f"--{option.replace('_', '-')} 값이 저장된 설정과 일치하지 않습니다.")
         setattr(args, option, value)
 
-    for option in ("from_main", "from_prison", "from_exile"):
+    for option in ("from_main", "from_prison", "from_exile", "from_returnee", "from_match"):
         provided = getattr(args, option, None)
         path = Path(saved[option]) if option in saved else None
         if provided is not None and (path is None or path.resolve() != provided.resolve()):
@@ -813,7 +900,18 @@ def restore_resume_args(args, saved: dict, *, guest: str | None = None) -> None:
             raise ValueError("--from-matches 값이 저장된 설정과 일치하지 않습니다.")
         args.from_matches = paths
 
-    roster = [name for name in players if name != guest]
+    returning = saved.get("returnee")
+    if returning is not None:
+        if (not hasattr(args, "returnee") or not isinstance(returning, str) or returning not in players
+                or type(saved.get("returnee_pieces")) is not int or saved["returnee_pieces"] < 0
+                or pieces.get(returning) != saved["returnee_pieces"]):
+            raise ValueError("저장된 유배지 복귀자 설정이 올바르지 않습니다.")
+    if hasattr(args, "returnee"):
+        for option, value in (("returnee", returning), ("returnee_pieces", saved.get("returnee_pieces"))):
+            if getattr(args, option) is not None and getattr(args, option) != value:
+                raise ValueError(f"--{option.replace('_', '-')} 값이 저장된 설정과 일치하지 않습니다.")
+            setattr(args, option, value)
+    roster = [name for name in players if name not in {guest, returning}]
     if guest is not None and (players != [*roster, guest] or pieces.get(guest) != 1):
         raise ValueError("저장된 게스트 명단이나 시작 피스가 올바르지 않습니다.")
     ordered_pieces = [pieces[name] for name in roster]
@@ -823,7 +921,7 @@ def restore_resume_args(args, saved: dict, *, guest: str | None = None) -> None:
         raise ValueError("--pieces 값이 저장된 설정과 일치하지 않습니다.")
     if args.model_player is not None and model_players and list(dict.fromkeys(args.model_player)) != model_players:
         raise ValueError("--model-player 값이 저장된 설정과 일치하지 않습니다.")
-    if args.from_main is None and not getattr(args, "from_matches", None):
+    if args.from_main is None and not getattr(args, "from_matches", None) and not getattr(args, "from_match", None):
         args.players, args.pieces = roster, ordered_pieces
     else:
         args.players = args.pieces = None

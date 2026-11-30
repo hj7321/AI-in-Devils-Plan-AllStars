@@ -161,7 +161,7 @@ uv run --locked --python 3.12 python -m games.either_or.full_match \
   --output runs/matches/openai-smoke/day1-main/events.jsonl
 ```
 
-## Continue from the Day 1 main match through the Day 4 prison match
+## Continue from the Day 1 main match through the final
 
 Once Either/Or finishes, run the remaining matches in order and keep their logs in the same run directory. If the web server is running, open a new terminal at the project root. This example picks up the log from **Run locally**.
 
@@ -198,6 +198,40 @@ uv run --locked --python 3.12 python -m games.auction_bingo \
 uv run --locked --python 3.12 python -m games.wall_go \
   --from-main "$run_dir/day4-main/events.jsonl" \
   --output "$run_dir/day4-prison/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.hidden_word \
+  --from-main "$run_dir/day4-main/events.jsonl" \
+  --from-prison "$run_dir/day4-prison/events.jsonl" \
+  --output "$run_dir/day5-main/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.equation_tower \
+  --from-main "$run_dir/day5-main/events.jsonl" \
+  --output "$run_dir/day5-prison/events.jsonl"
+
+# Replace RETURNING_PLAYER with the final exile survivor's ID.
+uv run --locked --python 3.12 python -m games.hit_stay \
+  --from-main "$run_dir/day5-main/events.jsonl" \
+  --from-prison "$run_dir/day5-prison/events.jsonl" \
+  --returnee RETURNING_PLAYER --returnee-pieces 1 \
+  --output "$run_dir/day6-main/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.gradation \
+  --from-main "$run_dir/day6-main/events.jsonl" \
+  --output "$run_dir/day6-prison/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.final_match.card_janggi \
+  --from-main "$run_dir/day6-main/events.jsonl" \
+  --from-prison "$run_dir/day6-prison/events.jsonl" \
+  --output "$run_dir/final1/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.final_match.color_link \
+  --from-match "$run_dir/final1/events.jsonl" \
+  --output "$run_dir/final2/events.jsonl"
+
+# Play Game 3 only at 1:1. Two game wins end the final series.
+uv run --locked --python 3.12 python -m games.final_match.equation \
+  --from-match "$run_dir/final2/events.jsonl" \
+  --output "$run_dir/final3/events.jsonl"
 ```
 
 `--from-main` and `--from-prison` connect each match to the earlier result files it needs. To continue a match you ran with an LLM, set `run_dir` to that run’s folder. Pass the same model options to each match command to keep the same model lineup.
@@ -247,13 +281,41 @@ Affinity represents how willing a player is to interact or collaborate again. Tr
 | Day 3 prison match | Piggy Bank | 4 | Play without discussion or relationship assessments, deciding reset requests in seat order. Each model updates its memories of three banks and may change which banks it retains at every update. Mistaken memories are not corrected from the true contents. Score by calling doubt or recalling all banks before a reset. The main match ends at five points or after at most 100 turns. Last-place ties play extra rounds: losing points eliminates a player, gaining points secures safety, and the last remaining tied player is eliminated. |
 | Day 4 main match | Auction Bingo | 7 regular + 1 guest | Choose shapes and bid privately over seven rounds. Won shapes are automatically arranged at the end; rank by bingo lines, filled spaces, then the total value of unused coins. |
 | Day 4 prison match | Wall Go II | 3 | Move counters and build walls to claim territory without discussion. The three-player winner survives; the other two play a duel to determine elimination. Complete ties replay with only tied players and reversed turn order. |
+| Day 5 main match | Hidden Word | 5–6 | Set words over two rounds and deduce opponents’ words from embedding similarity scores and revealed clues. The top player (top two with six players) enters the living quarters, the next three go to prison, and last place is eliminated. |
+| Day 5 prison match | Tower of Equations | 2–3 | Bid a lower move count and rearrange blocks to reach the target height and value. Play to seven points; last place is eliminated, with overtime for tied last-place players. |
+| Day 6 main match | HIT, STAY | 4–5 | Convert Pieces to chips, then draw and bet to approach the limit. The first player to lose all chips is eliminated; the last chip holder advances to the final, and the remaining players enter prison. |
+| Day 6 prison match | Gradation | 2–3 | Deduce the numbers in concealed cups over seven rounds. With three players, the winner stays until someone wins two consecutive duels; the two-player route advances one decisive duel winner. |
+| Day 7 final, Game 1 | Card Janggi | 2 | Move pieces using a private movement-card order. Two round wins earn one game win. |
+| Day 7 final, Game 2 | Color Link | 2 | Place colored pieces and challenge whether every pair can be connected. Three round wins earn one game win. |
+| Day 7 final, Game 3 | Equation Traffic Light | 2 | At 1:1, deduce the opponent's nine-symbol equation first to become champion. |
 | Exile match 1 | Piece Puzzle | 4 | Assemble eight slotted pieces into a lattice by matching notch directions and depths. Players build privately; the first three to finish survive. |
 | Exile match 2 | Spot the Difference | 4 | Memorize the original picture, then mark five changed areas. The top two survive after three rounds; only ties at the survival boundary play overtime. |
 | Exile match 3 | Secret Code | 4 | Find a four-letter code from illustrated cards and clues. The first correct answer each round secures survival; the last remaining player is eliminated. |
-| Exile match 4 | Loop Fence Puzzle | 4 | Draw one closed loop satisfying every numbered clue. Players edit privately; the first three to finish survive. |
-| Exile match 5 | Symmetrical Puzzle | 3–4 | Assemble the blue, red and green pieces into reflection-symmetric shapes without flipping them. Complete all three puzzles to survive; the last player is eliminated. |
+| Exile match 4 | Loop Fence Puzzle | 4 | Draw one closed loop satisfying every numbered clue. The first two to finish survive; the other two are eliminated. |
+| Exile match 5 | Symmetrical Puzzle | 4 | Assemble the blue, red and green pieces into three reflection-symmetric shapes. The first two to finish survive; the other two are eliminated. |
+| Day 5 exile match 6 | Flags Around the World | 4 | Memorize ten flags and identify five previously seen flags among twenty-five choices. The top three survive after three rounds; boundary ties play overtime. |
+| Day 5 exile match 7 | Rectangle Counting | 4 | Count rectangles whose numbers sum to the target. The first two correct players survive; the other two are eliminated. |
+| Day 6 exile match 8 | Point Gomoku | 2 | Select three consecutive empty points and bid privately for their stones. The winner returns to the main competition with five Pieces. |
 
 Each match can run on its own or continue with the previous matches’ survivors and their IDs, personas, Pieces, and relationship ratings. Use **Jump to section** in the replay to read the rules.
+
+Tower of Equations follows the bidding, demonstration and scoring in the [published rules summary](https://namu.moe/w/데블스%20플랜:%20데드%20어게인/5일차#s-5.1). Public sources do not establish the complete broadcast inventory, so the simulator uses an original fixed set of twenty blocks across four stacks and generates reachable targets. There is no discussion or relationship assessment; model response times determine bidding and demonstration deadlines.
+
+HIT, STAY follows the [Day 6 rules](https://namu.moe/w/데블스%20플랜:%20데드%20어게인/6일차#s-3.1). In the five-player Hidden Word route, three Day 5 survivors join one exile returnee for a four-player match. Pass the completed Point Gomoku `events.jsonl` to `--from-returnee` to validate the shared campaign and admit its winner with five Pieces. Manual selection remains available through `--returnee` and `--returnee-pieces`.
+
+Gradation follows the [published rules](https://namu.moe/w/데블스%20플랜:%20데드%20어게인/6일차#s-5.1), concealing both numbers and original cup positions. The two-player single-duel route is a simulator variation for current campaign sizes; tied duels use fresh layouts and replay. There is no discussion or relationship assessment.
+
+The final follows the [Day 7 rules](https://www.namu.moe/w/데블스%20플랜:%20데드%20어게인/7일차), with separate commands, logs and replays for Card Janggi, Color Link, and Equation Traffic Light. Use `--from-match` to carry series wins forward; two game wins secure the championship. Models receive board images; there is no discussion, relationship assessment, or Piece advantage. Color Link uses five boards sized 9×9, 11×11, 11×11, 10×11 and 9×11, with different blocked cells and fixed pieces.
+
+Hidden Word continues with five survivors from existing records; standalone play defaults to six. Players prepare private strategies, set words and submit guesses without discussions. In new matches, each hint goes through separate calls for private planning, drafting, review and final submission. Inherited affinity and trust ratings remain static; this match does not update them during play or at its end. Similarity uses 2,048-dimensional Cohere `embed-v5.0-pro` vectors in `clustering` input mode. The 213,810 nouns from the June 5, 2026 [Standard Korean Language Dictionary](https://stdict.korean.go.kr/) snapshot define the nearest-word reference and automatic clue pool. Submitted hints must be a single Korean noun or nominal term written in Hangul and are scored whether or not they appear in that dictionary. A hint missing from the cache is embedded through the Cohere API using the same input mode on first use, then stored and reused. Scoring is independent of players’ providers and models and makes no LLM similarity judgments.
+
+Normalized similarity is `cosine similarity ÷ nearest dictionary noun cosine similarity × 100`, limited to 0–99.9 points and excluding the answer itself from nearest-word search. Every candidate word and score are immediately visible to all players; a score above 95 advances to guessing. For the same hidden word, a previously public candidate or final clue cannot be submitted again in any of the three phases. If no hint passes within ten submissions or the time limit, the game reveals the nearest dictionary noun excluding the answer and all previously public words, using the same normalized scoring. The dictionary defines that reference rather than restricting submitted nouns. Caching an unregistered hint does not expand the reference pool. This scoring system is a simulator extension; the broadcast’s scoring formula has not been verified. New matches use the new rule; earlier verdicts and logs remain unchanged.
+
+Before the first run, prepare the reference noun cache with the command below. Creating that cache and embedding new hints during play require `COHERE_API_KEY` or `cohere_api_key` in the environment or `.env` and incur embedding API usage. Existing vectors are reused. The cache is stored in the Git-ignored directory `runs/models/hidden-word/cohere-embed-v5.0-pro-stdict-20260605/`.
+
+```bash
+uv run --locked --python 3.12 python -m games.hidden_word.vectors --download
+```
 
 ### Run exile matches
 
@@ -302,19 +364,22 @@ uv run --locked --python 3.12 python -m games.exile_match.loop_fence \
   --output runs/matches/exile-demo/exile4/events.jsonl
 ```
 
-The fifth match joins the fourth exile match's three survivors with the next eliminated main/prison player. All three current campaigns need sources through Day 3 prison.
+The fifth match joins the two Loop Fence survivors with the Day 3 prison and Day 4 main eliminations. Supply main/prison sources through Day 4 main. The example below uses a fresh Loop Fence result under the corrected two-survivor rule.
 
 ```bash
 uv run --locked --python 3.12 python -m games.exile_match.symmetry \
-  --from-exile play_results/matches/all-luna-16/exile4/events.jsonl \
+  --from-exile runs/matches/exile-demo/exile4/events.jsonl \
   --from-matches play_results/matches/all-luna-16/day1-main/events.jsonl \
                  play_results/matches/all-luna-16/day1-prison/events.jsonl \
                  play_results/matches/all-luna-16/day2-main/events.jsonl \
                  play_results/matches/all-luna-16/day2-prison/events.jsonl \
                  play_results/matches/all-luna-16/day3-main/events.jsonl \
                  play_results/matches/all-luna-16/day3-prison/events.jsonl \
+                 play_results/matches/all-luna-16/day4-main/events.jsonl \
   --output runs/matches/exile-demo/exile5/events.jsonl
 ```
+
+The two Symmetrical Puzzle survivors join the Day 4 prison and Day 5 main eliminations for four-player Flags (`games.exile_match.flags`), with three survivors. Those three join the Day 5 prison elimination for four-player Rectangle Counting (`games.exile_match.rectangle_race`), with two survivors. The final pair play Point Gomoku (`games.exile_match.point_gomoku`) before Day 6 main to determine one returnee. Each command takes the preceding exile result with `--from-exile`. Supply main/prison sources through Day 5 main for Flags, and through Day 5 prison for Rectangle Counting and Point Gomoku. Existing published outcomes are preserved; the corrected player flow starts with a fresh Loop Fence result.
 
 Use the same `--provider`, `--model`, and `--player-model` options as other matches for model play. Resume an interrupted run with `--resume --output <events.jsonl>`.
 
@@ -329,7 +394,7 @@ Use **KO / EN** at the top to switch the website’s language. The Python game e
 
 ### Export play logs for the website
 
-The website reads only replays exported to `play_results/`. A published run can contain the main and prison matches from Days 1–4 in order. Each match directory contains the original log and its English translation.
+The website reads only replays exported to `play_results/`. A published run can contain the main and prison matches from Days 1–6 followed by the final. Each match directory contains the original log and its English translation.
 
 ```text
 play_results/matches/<run>/<stage>/events.jsonl

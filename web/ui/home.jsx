@@ -1,5 +1,5 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
-import {caseTitle} from "./cases.js";
+import {caseTitle, gameOrder} from "./cases.js";
 import {drawSet, setHeight, setPoint, setWidth} from "./floor.js";
 import {fetchCases} from "./replay.js";
 import {Sprite} from "./scene.jsx";
@@ -16,12 +16,22 @@ const games = [
   {session: "3일차 감옥 매치", name: "돼지 저금통", description: tr("오가는 저금통의 동전을 기억하고, 의심과 리셋 도전으로 승점을 얻는다.", "Remember the coins in circulating banks and score through doubts and reset challenges.")},
   {session: "4일차 메인 매치", name: "경매 빙고", description: tr("낙찰 결과가 숨겨진 경매에서 도형을 모아 빙고를 완성한다.", "Collect shapes through auctions with hidden outcomes to complete your bingo card.")},
   {session: "4일차 감옥 매치", name: "벽바둑 2", description: tr("서로 다른 말을 움직이고 벽을 세워 가장 넓은 영역을 확보한다.", "Move two kinds of counters and build walls to claim the largest territory.")},
+  {session: "5일차 메인 매치", name: "히든 워드", description: tr("Word2Vec 유사도와 공개된 힌트로 상대의 숨겨진 단어를 추리한다.", "Use Word2Vec similarity scores and revealed clues to deduce each hidden word.")},
+  {session: "5일차 감옥 매치", name: "수식의 탑", description: tr("이동 횟수를 입찰하고 블록을 옮겨 목표 높이와 수식을 완성한다.", "Bid a move count, then rearrange blocks to reach the target height and value.")},
+  {session: "6일차 메인 매치", name: "HIT, STAY", description: tr("한계 수를 넘지 않게 카드를 받고 베팅해 결승 직행을 노린다.", "Draw and bet without exceeding the limit to secure a place in the final.")},
+  {session: "6일차 감옥 매치", name: "그라데이션", description: tr("숫자와 위치를 숨긴 통을 내고 상대의 색과 공개 숫자로 승부한다.", "Submit concealed cups and deduce opponents’ numbers from their colors and revealed plays.")},
+  {session: "7일차 결승 1경기", name: "카드 장기", description: tr("공개된 행마 카드로 말을 움직여 2라운드를 먼저 이긴다.", "Move with the current movement card and win two rounds to take the first final game.")},
+  {session: "7일차 결승 2경기", name: "컬러 링크", description: tr("색 조각을 놓고 불가능 선언과 연결 증명으로 3라운드를 먼저 이긴다.", "Place colored pieces, challenge solvability and prove paths to win three rounds.")},
+  {session: "7일차 결승 3경기", name: "수식 신호등", description: tr("내 추측의 색 신호로 상대의 비밀 수식을 먼저 맞혀 우승을 가린다.", "Use private color feedback to deduce the opponent’s secret equation and decide the champion.")},
   {session: "유배지 매치 1", name: "피스 퍼즐", description: tr("홈의 방향과 깊이를 살펴 8개의 피스로 격자를 완성한다.", "Match notch directions and depths to assemble eight pieces into a lattice.")},
   {session: "유배지 매치 2", name: "달라진 그림 찾기", description: tr("원본을 기억하고 달라진 다섯 곳을 찾아 두 명의 생존자를 가린다.", "Remember the original and find five changes to secure one of two survival places.")},
   {session: "유배지 매치 3", name: "비밀 코드", description: tr("26장 카드의 단서로 네 글자 코드를 추리하고 버저로 생존을 확정한다.", "Deduce a four-letter code from 26 cards and their clues, then buzz to secure survival.")},
-  {session: "유배지 매치 4", name: "울타리 치기", description: tr("같은 숫자 퍼즐에 하나의 고리를 그려 먼저 완성한 세 명이 생존한다.", "Draw one closed loop on the shared number puzzle; the first three finishers survive.")},
-  {session: "유배지 매치 5", name: "대칭 퍼즐", description: tr("파랑·빨강·초록 조각으로 세 대칭 도형을 완성해 마지막 탈락을 피한다.", "Complete symmetric shapes from blue, red and green pieces to avoid finishing last.")},
-];
+  {session: "유배지 매치 4", name: "울타리 치기", description: tr("같은 숫자 퍼즐에 하나의 고리를 그려 먼저 완성한 두 명이 생존한다.", "Draw one closed loop on the shared number puzzle; the first two finishers survive.")},
+  {session: "유배지 매치 5", name: "대칭 퍼즐", description: tr("파랑·빨강·초록 조각으로 세 대칭 도형을 완성한 두 명이 생존한다.", "The first two players to complete the blue, red and green symmetric shapes survive.")},
+  {session: "유배지 매치 6", name: "만국기", description: tr("네 명이 국기를 기억하고 본 국기 다섯 개를 골라 세 명이 생존한다.", "Four players identify five previously shown flags; the top three survive.")},
+  {session: "유배지 매치 7", name: "네모 세기", description: tr("숫자의 합이 목표인 직사각형을 세고 버저로 생존을 확정한다.", "Count rectangles whose cells sum to the target and buzz to secure survival.")},
+  {session: "유배지 매치 8", name: "포인트 오목", description: tr("세 교점에 비공개 입찰해 오목을 완성하고 본선 복귀권을 얻는다.", "Bid secretly for three intersections and make five in a row to return to the main match.")},
+].sort((a, b) => gameOrder.indexOf(a.session) - gameOrder.indexOf(b.session));
 
 export function runHref(id = "", caseId) {
   const params = new URLSearchParams({run: id});

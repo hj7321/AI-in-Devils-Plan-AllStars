@@ -161,7 +161,7 @@ uv run --locked --python 3.12 python -m games.either_or.full_match \
   --output runs/matches/openai-smoke/day1-main/events.jsonl
 ```
 
-## 1일차 메인 매치에서 4일차 감옥 매치까지 이어서 실행하기
+## 1일차 메인 매치에서 결승전까지 이어서 실행하기
 
 양자택일이 끝난 뒤 같은 실행 폴더에 나머지 매치를 순서대로 기록합니다. 웹 서버가 켜져 있다면 새 터미널을 열고 프로젝트 루트에서 실행하세요. 아래 예시는 **로컬에서 시작하기**에서 생성한 기록을 이어갑니다.
 
@@ -198,6 +198,40 @@ uv run --locked --python 3.12 python -m games.auction_bingo \
 uv run --locked --python 3.12 python -m games.wall_go \
   --from-main "$run_dir/day4-main/events.jsonl" \
   --output "$run_dir/day4-prison/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.hidden_word \
+  --from-main "$run_dir/day4-main/events.jsonl" \
+  --from-prison "$run_dir/day4-prison/events.jsonl" \
+  --output "$run_dir/day5-main/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.equation_tower \
+  --from-main "$run_dir/day5-main/events.jsonl" \
+  --output "$run_dir/day5-prison/events.jsonl"
+
+# RETURNING_PLAYER를 유배지 최종 생존자 ID로 바꿉니다.
+uv run --locked --python 3.12 python -m games.hit_stay \
+  --from-main "$run_dir/day5-main/events.jsonl" \
+  --from-prison "$run_dir/day5-prison/events.jsonl" \
+  --returnee RETURNING_PLAYER --returnee-pieces 1 \
+  --output "$run_dir/day6-main/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.gradation \
+  --from-main "$run_dir/day6-main/events.jsonl" \
+  --output "$run_dir/day6-prison/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.final_match.card_janggi \
+  --from-main "$run_dir/day6-main/events.jsonl" \
+  --from-prison "$run_dir/day6-prison/events.jsonl" \
+  --output "$run_dir/final1/events.jsonl"
+
+uv run --locked --python 3.12 python -m games.final_match.color_link \
+  --from-match "$run_dir/final1/events.jsonl" \
+  --output "$run_dir/final2/events.jsonl"
+
+# 1:1일 때만 3경기를 실행합니다. 2승으로 우승이 확정되면 결승전이 종료됩니다.
+uv run --locked --python 3.12 python -m games.final_match.equation \
+  --from-match "$run_dir/final2/events.jsonl" \
+  --output "$run_dir/final3/events.jsonl"
 ```
 
 `--from-main`과 `--from-prison`이 앞 매치의 결과 파일을 연결합니다. LLM으로 실행한 매치에서 이어간다면 `run_dir`를 해당 실행 폴더로 바꿉니다. 같은 모델 구성을 사용하려면 각 매치 명령에 모델 옵션을 다시 지정합니다.
@@ -247,13 +281,41 @@ Concordia는 참가자 ID에 해당하는 페르소나와 목표를 불러옵니
 | 3일차 감옥 매치 | 돼지 저금통 | 4명 | 참가자 간 대화와 관계 평가 없이 진행하며, 리셋 여부는 자리 순서대로 결정합니다. 모델이 저금통 3개의 기억을 갱신하며, 매번 기억할 번호를 바꿀 수 있습니다. 잘못된 기억은 정답으로 보정하지 않습니다. 의심 선언과 리셋 전 전체 맞히기로 점수를 얻으며, 본 경기는 5점 선점 또는 최대 100턴에 종료합니다. 최하위 동점자는 추가 경기로 가려내며, 추가 승점이 감소하면 탈락하고 증가하면 안전이 확정됩니다. 마지막 남은 동점자는 탈락합니다. |
 | 4일차 메인 매치 | 경매 빙고 | 본선 7명 + 게스트 1명 | 7라운드 동안 도형을 선택하고 비공개로 입찰합니다. 마지막에 획득 도형으로 빙고판을 자동 배치하고, 빙고 줄 수·채운 칸 수·남은 코인 금액으로 순위를 정합니다. |
 | 4일차 감옥 매치 | 벽바둑 2 | 3명 | 대화 없이 말을 이동하고 벽을 세워 영역을 확보합니다. 3인전 1위가 생존하고, 나머지 두 명의 대결로 탈락자를 정합니다. 완전 동률은 동률자끼리 순서를 뒤집어 재경기합니다. |
+| 5일차 메인 매치 | 히든 워드 | 5~6명 | 두 라운드 동안 단어를 출제하고, 임베딩 유사도와 공개 힌트로 상대의 단어를 추리합니다. 상위 1명(6인 경기는 2명)은 생활동, 다음 3명은 감옥동, 최하위는 탈락합니다. |
+| 5일차 감옥 매치 | 수식의 탑 | 2~3명 | 이동 횟수를 낮게 입찰하고 블록을 옮겨 목표 높이와 수식을 완성합니다. 7점 선점 후 최하위가 탈락하고, 최하위 동률이면 해당 참가자끼리 연장합니다. |
+| 6일차 메인 매치 | HIT, STAY | 4~5명 | 피스를 칩으로 바꾸고 한계 수 안에서 카드와 베팅으로 경쟁합니다. 처음 칩을 소진한 사람은 탈락하고, 최후의 1명은 결승에 직행하며 나머지는 감옥 매치로 갑니다. |
+| 6일차 감옥 매치 | 그라데이션 | 2~3명 | 색만 보이는 통 속 숫자를 추리해 7라운드를 겨룹니다. 3인 경기는 승자 잔류로 2연승한 한 명, 2인 경기는 대결 승자 한 명이 결승에 진출합니다. |
+| 7일차 결승 1경기 | 카드 장기 | 2명 | 비공개로 정한 행마 카드 순서에 따라 말을 움직입니다. 2라운드를 먼저 이기면 경기 승점 1점을 얻습니다. |
+| 7일차 결승 2경기 | 컬러 링크 | 2명 | 색 말을 놓고 모든 쌍의 연결 가능성을 겨룹니다. 3라운드 선승으로 경기 승점 1점을 얻습니다. |
+| 7일차 결승 3경기 | 수식 신호등 | 2명 | 앞 두 경기가 1:1이면 상대의 9칸 수식을 먼저 맞힌 사람이 우승합니다. |
 | 유배지 매치 1 | 피스 퍼즐 | 4명 | 조각 8개의 홈 방향과 깊이를 맞춰 격자를 완성합니다. 각자 비공개로 조립하고 먼저 완성한 3명이 생존합니다. |
 | 유배지 매치 2 | 달라진 그림 찾기 | 4명 | 원본 그림을 기억한 뒤 바뀐 5곳을 표시합니다. 3라운드 총점으로 2명이 생존하며, 생존 경계의 동점자만 연장전을 진행합니다. |
 | 유배지 매치 3 | 비밀 코드 | 4명 | 그림 카드와 조건에서 알파벳 4개의 코드를 찾습니다. 라운드마다 가장 먼저 정답을 맞힌 1명이 생존하고, 마지막 남은 1명은 탈락합니다. |
-| 유배지 매치 4 | 울타리 치기 | 4명 | 숫자 조건을 만족하는 하나의 닫힌 고리를 만듭니다. 각자 비공개로 수정하며 먼저 완성한 3명이 생존합니다. |
-| 유배지 매치 5 | 대칭 퍼즐 | 3~4명 | 파랑·빨강·초록 조각을 뒤집지 않고 각각 선대칭 도형으로 만듭니다. 세 퍼즐을 먼저 완성한 참가자들이 생존하고 마지막 한 명은 탈락합니다. |
+| 유배지 매치 4 | 울타리 치기 | 4명 | 숫자 조건을 만족하는 하나의 닫힌 고리를 만듭니다. 먼저 완성한 2명이 생존하고 나머지 2명은 탈락합니다. |
+| 유배지 매치 5 | 대칭 퍼즐 | 4명 | 파랑·빨강·초록 조각으로 세 대칭 도형을 만듭니다. 먼저 완성한 2명이 생존하고 나머지 2명은 탈락합니다. |
+| 5일차 유배지 매치 6 | 만국기 | 4명 | 국기 10개를 기억하고 보기 25개에서 본 국기 5개를 고릅니다. 3라운드 점수로 3명이 생존하며 생존 경계 동점자만 연장합니다. |
+| 5일차 유배지 매치 7 | 네모 세기 | 4명 | 숫자판에서 합이 목표인 직사각형 개수를 맞힙니다. 먼저 한 문제를 맞힌 2명이 생존하고 나머지 2명은 탈락합니다. |
+| 6일차 유배지 매치 8 | 포인트 오목 | 2명 | 연속된 빈 세 점을 고르고 비공개 입찰로 돌의 주인을 정합니다. 승자는 피스 5개를 받고 본선에 복귀합니다. |
 
 각 매치를 따로 실행하거나, 앞 매치에서 살아남은 참가자의 ID·페르소나·피스·관계 평가를 이어받아 연속 실행할 수 있습니다. 자세한 규칙은 재생 화면의 **구간 이동**에서 확인할 수 있습니다.
+
+수식의 탑은 [공개 규칙 정리](https://namu.moe/w/데블스%20플랜:%20데드%20어게인/5일차#s-5.1)의 입찰·실연·승점 방식을 구현합니다. 전체 방송 블록 목록은 공개 자료에서 확인되지 않아 4자리·20블록의 고정 구성과 도달 가능한 자체 문제를 사용합니다. 대화와 관계 평가 없이 진행하며, 입찰·실연 시간은 모델 응답 시간으로 판정합니다.
+
+HIT, STAY는 [6일차 규칙](https://namu.moe/w/데블스%20플랜:%20데드%20어게인/6일차#s-3.1)을 바탕으로 구현합니다. 5인 히든 워드 경로에서는 5일차 생존자 3명에 유배지 복귀자 1명을 합쳐 4명이 참가합니다. `--from-returnee`에 완료된 포인트 오목의 `events.jsonl`을 지정하면 같은 캠페인의 복귀자와 피스 5개를 검증해 합류시킵니다. 수동 지정은 `--returnee`·`--returnee-pieces`로 할 수 있습니다.
+
+그라데이션은 [공개 규칙](https://namu.moe/w/데블스%20플랜:%20데드%20어게인/6일차#s-5.1)에 따라 숫자와 통의 원래 위치를 숨깁니다. 2인 단일 대결은 현재 캠페인 인원을 위한 변형이며, 총점 동률은 새 배치로 재대결합니다. 대화와 관계 평가는 없습니다.
+
+결승전은 [7일차 규칙](https://www.namu.moe/w/데블스%20플랜:%20데드%20어게인/7일차)을 바탕으로 카드 장기·컬러 링크·수식 신호등을 각각 실행·저장·재생합니다. `--from-match`로 직전 경기의 누적 승수를 이어받으며 먼저 2승하면 우승합니다. 모델은 판 이미지를 보며 판단하고, 대화·관계 평가·피스 혜택은 없습니다. 컬러 링크는 9×9, 11×11, 11×11, 10×11, 9×11 크기의 다섯 판을 사용하며, 판마다 막힌 칸과 미리 놓인 말이 다릅니다.
+
+히든 워드는 기존 기록의 생존자 5명으로 이어가며, 독립 실행은 기본 6명입니다. 참가자 간 대화 없이 개인 전략을 정리하고 출제·추측합니다. 새 경기에서는 힌트마다 비공개 전략 수립·초안 작성·재검토·최종 제출을 별도 호출로 진행합니다. 이어받은 친밀도·신뢰도는 참고만 하며 경기 중이나 종료 시점에 갱신하지 않습니다. Cohere `embed-v5.0-pro`의 2,048차원 벡터(`clustering` 입력 모드)로 유사도를 계산하며, [표준국어대사전](https://stdict.korean.go.kr/) 2026-06-05 자료의 명사 213,810개를 최근접 기준과 자동 힌트 후보로 사용합니다. 제출 힌트는 한글 명사·명사형 용어 한 개를 사용하며, 사전 등재 여부와 관계없이 임베딩으로 채점합니다. 캐시에 없는 힌트는 처음 사용할 때 같은 입력 모드의 Cohere 임베딩 API로 벡터를 만들고 저장해 재사용합니다. 참가자의 제공자·모델과는 독립적이며, LLM에게 유사도 판정을 맡기지 않습니다.
+
+보정 유사도는 `힌트 코사인 유사도 ÷ 정답을 제외한 최근접 사전 명사 코사인 유사도 × 100`을 0~99.9점으로 제한한 값입니다. 후보 단어와 점수는 즉시 전원에게 공개되며, 95점을 초과하면 추측 단계로 넘어갑니다. 같은 히든 워드의 1·2·3차 전체에서 이미 공개된 후보나 최종 힌트는 다시 제출할 수 없습니다. 힌트 10개 또는 제한 시간 내에 기준을 넘지 못하면 사전 전체에서 정답과 이미 공개된 단어를 제외한 최근접 명사를 최종 힌트로 공개하며, 같은 보정 점수를 적용합니다. 사전은 이 기준을 정하는 데만 쓰며 제출 명사의 허용 목록이 아닙니다. 미등록 힌트를 캐시해도 최근접 기준 목록은 늘어나지 않습니다. 이 점수 체계는 시뮬레이터의 확장 규칙이며 방송의 계산식은 확인되지 않았습니다. 새 규칙은 새 경기부터 적용하고, 이전 기록의 판정과 로그는 바꾸지 않습니다.
+
+첫 실행 전에 아래 명령으로 기준 명사의 벡터 캐시를 준비하세요. 새 캐시 생성과 경기 중 처음 만나는 힌트의 임베딩에는 `COHERE_API_KEY` 또는 `cohere_api_key`가 환경 변수나 `.env`에 필요하고 API 사용량이 발생합니다. 이미 준비된 벡터는 재사용합니다. 캐시는 Git에서 제외되는 `runs/models/hidden-word/cohere-embed-v5.0-pro-stdict-20260605/`에 저장합니다.
+
+```bash
+uv run --locked --python 3.12 python -m games.hidden_word.vectors --download
+```
 
 ### 유배지 매치 실행
 
@@ -302,19 +364,22 @@ uv run --locked --python 3.12 python -m games.exile_match.loop_fence \
   --output runs/matches/exile-demo/exile4/events.jsonl
 ```
 
-다섯 번째 매치는 네 번째 유배지 생존자 3명과 다음 본선 탈락자 1명이 참가합니다. 현재 세 기록 모두 3일차 감옥까지 지정합니다.
+다섯 번째 매치는 울타리 치기 생존자 2명에 3일차 감옥·4일차 메인의 탈락자 2명이 합류합니다. 선행 본선 기록을 4일차 메인까지 지정합니다. 아래 예시는 수정된 2인 생존 규칙으로 새로 실행한 울타리 치기 결과를 사용합니다.
 
 ```bash
 uv run --locked --python 3.12 python -m games.exile_match.symmetry \
-  --from-exile play_results/matches/all-luna-16/exile4/events.jsonl \
+  --from-exile runs/matches/exile-demo/exile4/events.jsonl \
   --from-matches play_results/matches/all-luna-16/day1-main/events.jsonl \
                  play_results/matches/all-luna-16/day1-prison/events.jsonl \
                  play_results/matches/all-luna-16/day2-main/events.jsonl \
                  play_results/matches/all-luna-16/day2-prison/events.jsonl \
                  play_results/matches/all-luna-16/day3-main/events.jsonl \
                  play_results/matches/all-luna-16/day3-prison/events.jsonl \
+                 play_results/matches/all-luna-16/day4-main/events.jsonl \
   --output runs/matches/exile-demo/exile5/events.jsonl
 ```
+
+대칭 퍼즐 생존자 2명에 4일차 감옥·5일차 메인 탈락자 2명이 합류해 만국기(`games.exile_match.flags`)를 4인전으로 진행하고 3명이 생존합니다. 만국기 생존자 3명에 5일차 감옥 탈락자 1명이 합류해 네모 세기(`games.exile_match.rectangle_race`)를 4인전으로 진행하고 2명이 생존합니다. 최종 두 명은 6일차 메인 전에 포인트 오목(`games.exile_match.point_gomoku`)으로 복귀자 1명을 결정합니다. 각 명령의 `--from-exile`에는 직전 유배지 결과를, `--from-matches`에는 만국기는 5일차 메인까지, 네모 세기와 포인트 오목은 5일차 감옥까지의 본선 기록을 지정합니다. 기존 공개 기록의 결과는 보존하며, 새 인원 흐름은 울타리 치기부터 새로 실행한 결과로 이어갑니다.
 
 모델로 실행하려면 다른 매치와 같은 `--provider`, `--model`, `--player-model` 옵션을 붙입니다. 중단된 기록은 `--resume --output <events.jsonl>`로 이어서 실행합니다.
 
@@ -329,7 +394,7 @@ uv run --locked --python 3.12 python -m games.exile_match.symmetry \
 
 ### 웹 공개용 플레이 기록 내보내기
 
-웹은 `play_results/`에 내보낸 기록만 읽습니다. 공개용 실행 하나에는 1~4일차의 메인·감옥 매치를 순서대로 담을 수 있습니다. 각 매치의 원본과 영어 번역은 다음 경로에 저장합니다.
+웹은 `play_results/`에 내보낸 기록만 읽습니다. 공개용 실행 하나에는 1~6일차의 메인·감옥 매치와 결승전을 순서대로 담을 수 있습니다. 각 매치의 원본과 영어 번역은 다음 경로에 저장합니다.
 
 ```text
 play_results/matches/<run>/<stage>/events.jsonl

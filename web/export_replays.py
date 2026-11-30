@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from games.match import canonical_game_title
+from games.match import DAY_SIX_MAIN, canonical_game_title
 
 from .spectator import CASE_STAGES, EVENT_FIELDS, EXILE_GAMES, exile_sources, source_paths
 from .translate_events import translation_rows
 
 
-STAGES = ("day1-main", "day1-prison", "day2-main", "day2-prison", "day3-main", "day3-prison", "day4-main", "day4-prison")
+STAGES = ("day1-main", "day1-prison", "day2-main", "day2-prison", "day3-main", "day3-prison", "day4-main", "day4-prison", "day5-main", "day5-prison", "day6-main", "day6-prison", "final1", "final2", "final3")
 PREDECESSORS = (
     {},
     {"from_main": 0},
@@ -21,11 +21,19 @@ PREDECESSORS = (
     {"from_main": 4},
     {"from_main": 4, "from_prison": 5},
     {"from_main": 6},
+    {"from_main": 6, "from_prison": 7},
+    {"from_main": 8},
+    {"from_main": 8, "from_prison": 9},
+    {"from_main": 10},
+    {"from_main": 10, "from_prison": 11},
+    {"from_match": 12},
+    {"from_match": 13},
 )
 HEADER_FIELDS = (
     "type", "game", "players", "seed", "pieces", "model", "effort", "provider",
     "model_players", "model_overrides", "image_model", "image_model_overrides", "image_effort_overrides",
     "allow_review", "model_turn_limit",
+    "returnee", "returnee_pieces", "exile_schedule", "final_scores",
 )
 RESULT_FIELDS = (
     "type", "ranking", "scores", "priority", "grass_placements", "alliance_saved",
@@ -36,7 +44,9 @@ RESULT_FIELDS = (
     "all_ranking", "filled", "remaining_value", "shapes", "boards", "coins", "guest", "guest_result", "forced_last",
     "largest", "second_scores", "second_largest", "games", "finish_turns", "ranking_groups",
     "finish_rounds", "round_winners", "questions",
-    "finishes", "attempts",
+    "finishes", "attempts", "tie_order",
+    "chips", "finalists", "interest", "matches",
+    "returnee", "winner", "replays", "series_complete", "runner_up",
 )
 
 
@@ -63,7 +73,7 @@ def prepare_match(log, game, predecessors, logs, source_root, campaign):
     if not isinstance(header.get("players"), list) or "seed" not in header:
         raise ValueError(f"{log}: missing replay header fields")
     header_out = {field: header[field] for field in HEADER_FIELDS if field in header}
-    for key in ("from_main", "from_prison"):
+    for key in ("from_main", "from_prison", "from_match"):
         if key not in predecessors:
             if key in header:
                 raise ValueError(f"{log}: unexpected {key} link")
@@ -72,6 +82,17 @@ def prepare_match(log, game, predecessors, logs, source_root, campaign):
         if logs[prior].resolve() not in source_paths(source_root, header.get(key)):
             raise ValueError(f"{log}: {key} must point to this run's {STAGES[prior]}")
         header_out[key] = f"matches/{campaign}/{STAGES[prior]}/events.jsonl"
+    if "from_returnee" in header:
+        returnee_log = logs[0].parent.parent / "exile8/events.jsonl"
+        if (game != DAY_SIX_MAIN.split(" · ", 1)[0]
+                or returnee_log.resolve() not in source_paths(source_root, header["from_returnee"])):
+            raise ValueError(f"{log}: from_returnee must point to this run's final exile match")
+        from games.exile_match.roster import read_exile_returnee
+
+        player, pieces = read_exile_returnee(returnee_log, logs[8], logs[9])
+        if header.get("returnee") != player or header.get("returnee_pieces") != pieces:
+            raise ValueError(f"{log}: returnee does not match the final exile result")
+        header_out["from_returnee"] = f"matches/{campaign}/exile8/events.jsonl"
 
     event_rows = []
     turns = set()

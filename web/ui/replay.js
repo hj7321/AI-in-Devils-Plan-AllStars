@@ -2,6 +2,20 @@ import {useEffect, useState} from "react";
 import {en, language, tr} from "./locale.js";
 
 export const phaseNames = {
+  janggi_penalty: tr("시간 초과 대리 이동", "Timeout delegated move"), link_first: tr("선후공 선택", "Choose first or second"), link_prove: tr("컬러 링크 증명", "Color Link proof"), janggi_order: tr("장기 카드 순서", "Janggi card order"), janggi_move: tr("장기 말 이동", "Janggi move"), link_place: tr("컬러 링크 배치", "Color Link placement"), link_proof: tr("컬러 링크 증명", "Color Link proof"), signal_secret: tr("비밀 수식 설정", "Set secret equation"), signal_guess: tr("수식 추측", "Equation guess"),
+  flag_memorize: tr("국기 기억 메모", "Flag memory note"), flag_answer: tr("기억한 국기 선택", "Choose remembered flags"), rect_think: tr("네모 세기 추리", "Rectangle Counting deduction"), rect_answer: tr("네모 개수 제출", "Submit the rectangle count"), gomoku_select: tr("세 교점 선택", "Choose three intersections"), gomoku_bid: tr("비공개 포인트 입찰", "Sealed point bids"),
+  grad_prepare: tr("비공개 배치", "Private number layout"), grad_choose: tr("통 선택", "Choose a cup"),
+  hit_interest: tr("공공·개인 이익 선택", "Public or self interest"), hit_reveal: tr("첫 공개 카드 선택", "Choose the opening card"),
+  hit_bet1: tr("1차 베팅", "First betting round"), hit_bet2: tr("2차 베팅", "Second betting round"),
+  hit_draw: tr("HIT / STAY 선택", "Choose HIT or STAY"), hit_discussion: tr("시작 전 대화", "Opening discussion"),
+  tower_opening_bid: tr("최초 이동 입찰", "Opening move-count bid"), tower_counter_bid: tr("추가 이동 입찰", "Counterbid"),
+  tower_execute: tr("수식 실연", "Demonstrate the equation"),
+  word_preparation: tr("비공개 전략 준비", "Private preparation"), word_discussion: tr("히든 워드 대화", "Hidden Word discussion"),
+  word_talk: tr("히든 워드 대화", "Hidden Word discussion"), word_envelope: tr("봉투 선택", "Choose an envelope"),
+  word_secret: tr("출제 단어 선택", "Choose a hidden word"), word_hint: tr("힌트 입력", "Submit a hint"),
+  word_hint_preparation: tr("힌트 전략 수립", "Hint planning"), word_hint_draft: tr("힌트 초안 작성", "Draft a hint"),
+  word_hint_review: tr("힌트 재검토", "Review the hint"),
+  word_guess_preparation: tr("정답 제출 전 검토", "Review before answering"), word_guess: tr("정답 제출", "Submit an answer"),
   symmetry_arrange: tr("세 색 조립", "Arrange all three colors"),
   fence_draw: tr("울타리 그리기", "Draw the loop"),
   secret_think: tr("비밀 코드 추리", "Secret Code deduction"),
@@ -79,6 +93,8 @@ export function decisionNoteLabel(phase) {
 }
 
 const relationshipCheckpoints = {
+  "HIT, STAY 시작 전 대화 종료": "End of opening discussion · HIT, STAY",
+  "HIT, STAY 이익 선택 공개": "Interest choices revealed · HIT, STAY",
   "이전 매치에서 이어받음": "Carried over from the previous match", "매치 종료": "End of match",
   "팀 구성 및 네모 세기 결과": "Teams and Rectangle Counting results", "선택 4 투표 공개": "Choice 4 votes revealed",
   "선택 5 전 협상 종료": "End of negotiations before Choice 5", "미리보기 후 협상 종료": "End of negotiations after the preview",
@@ -93,6 +109,13 @@ const relationshipCheckpoints = {
 
 export function checkpointLabel(checkpoint, translated) {
   if (!en || !checkpoint) return checkpoint;
+  const hitRound = checkpoint.match(/^HIT, STAY (\d+)라운드 정산$/);
+  if (hitRound) return `Round ${hitRound[1]} settlement · HIT, STAY`;
+  if (checkpoint === "히든 워드 매치 종료") return "End of match · Hidden Word";
+  const wordTalk = checkpoint.match(/^히든 워드 (\d+)라운드 (opening|before_setter) 대화 종료$/);
+  if (wordTalk) return `${wordTalk[2] === "opening" ? "End of opening discussion" : `End of pre-setter discussion · Round ${wordTalk[1]}`} · Hidden Word`;
+  const wordVerdict = checkpoint.match(/^히든 워드 (\d+)라운드 (.+) (\d+)차 판정$/);
+  if (wordVerdict) return `Answer verdict · Round ${wordVerdict[1]} · ${wordVerdict[2]} · Phase ${wordVerdict[3]} · Hidden Word`;
   if (checkpoint === "경매 빙고 획득 도형·빙고판 공개") return "Acquired shapes and bingo cards revealed · Auction Bingo";
   if (checkpoint === "경매 빙고 연맹의 징표 사용") return "Alliance Token used · Auction Bingo";
   const bingo = checkpoint.match(/^경매 빙고 (\d+)라운드 (.+)$/);

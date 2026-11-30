@@ -6,6 +6,7 @@ import {choiceCountLabel, choiceOptionLabel, choiceResults, optionsByChoice} fro
 import {caseMatches} from "./cases.js";
 import {BingoInformation, BingoStage, bingoSetPoint, bingoWhisperPoints, drawBingoSet} from "./auction-bingo.jsx";
 import {applyBingoEvent, bingoActionText, bingoEventText} from "./auction-bingo-state.js";
+import {applyHiddenEvent, hiddenActionText, hiddenEventText, HiddenWordStage, HiddenWordInformation} from "./hidden-word.jsx";
 import {RouletteInspection, RouletteInspectionLegend, RouletteScene} from "./day-two-scenes.jsx";
 import {applyGemEvent, gemActionText, gemDiscussionLabel, gemEventText, gemSlotLabel, GemStage} from "./gem-exchange.jsx";
 import {drawGemSet, gemSetPoint} from "./gem-floor.js";
@@ -17,11 +18,16 @@ import {cardPositions, CommunityCards, duelWinner, formatPokerCards, GrassResult
 import {PrisonScene} from "./prison-scene.jsx";
 import {applyPigEvent, pigActionText, pigEventText, PiggyScene, PiggyStage, PiggyInformation} from "./piggy-bank.jsx";
 import {applyWallEvent, wallActionText, wallEventText, WallGoScene, WallGoStage, WallGoInformation} from "./wall-go.jsx";
+import {applyTowerEvent, towerActionText, towerEventText, EquationTowerScene, EquationTowerStage, EquationTowerInformation} from "./equation-tower.jsx";
+import {applyHitEvent, hitActionText, hitEventText, HitStayScene, HitStayStage, HitStayInformation} from "./hit-stay.jsx";
+import {applyGradEvent, gradActionText, gradEventText, GradationScene, GradationStage, GradationInformation} from "./gradation.jsx";
 import {applyExileEvent, exileActionText, exileEventText, ExileScene, ExileStage, ExileInformation} from "./exile-match.jsx";
 import {applyPictureEvent, pictureActionText, pictureEventText, SpotScene, SpotStage, SpotInformation} from "./spot-difference.jsx";
 import {applyCodeEvent, codeActionText, codeEventText, SecretCodeScene, SecretCodeStage, SecretCodeInformation} from "./secret-code.jsx";
 import {applyFenceEvent, fenceActionText, fenceEventText, LoopFenceScene, LoopFenceStage, LoopFenceInformation} from "./loop-fence.jsx";
 import {applySymmetryEvent, symmetryActionText, symmetryEventText, SymmetryScene, SymmetryStage, SymmetryInformation} from "./symmetry.jsx";
+import {applyFlagEvent, applyRectEvent, applyGomokuEvent, lateExileActionText, lateExileEventText, FlagsScene, FlagsStage, FlagsInformation, RectangleExileScene, RectangleExileStage, RectangleExileInformation, PointGomokuScene, PointGomokuStage, PointGomokuInformation} from "./late-exile.jsx";
+import {applyFinalEvent, finalActionText, finalEventText, finalChapterOptions, finalKindForTitle, FinalScene, FinalStage, FinalInformation, FinalRecords} from "./final-match.jsx";
 import {isStrategy, MatchFeed, Participant, Standings, Table} from "./records.jsx";
 import {BoardScene, RoomScene} from "./scene.jsx";
 import {checkpointLabel, decisionNoteLabel, eventFields, eventText, grassBonusText, phaseNames, roomRecordText, scoreText, snapshot} from "./replay.js";
@@ -29,6 +35,39 @@ import {canonicalGameTitle, en, gameTitle, tr} from "./locale.js";
 import {rulesSummary} from "./rule-summaries.js";
 
 const labels = {
+  final_setup: tr("결승전 준비", "Final setup"), final_game: tr("결승 경기 시작", "Final game begins"), final_game_result: tr("결승 경기 결과", "Final game result"), final_finish: tr("최종 우승", "Champion"),
+  janggi_setup: tr("카드 장기 준비", "Card Janggi setup"), janggi_round: tr("장기 라운드", "Janggi round"), janggi_order: tr("내 카드 순서", "Own card order"), janggi_card: tr("현재 카드 공개", "Current card reveal"), janggi_move: tr("장기 말 이동", "Janggi move"), janggi_pass: tr("장기 패스", "Janggi pass"), janggi_round_result: tr("장기 라운드 결과", "Janggi round result"),
+  link_setup: tr("컬러 링크 준비", "Color Link setup"), link_round: tr("컬러 링크 라운드", "Color Link round"), link_turn: tr("조각 배치 차례", "Piece placement turn"), link_placement: tr("색 조각 배치", "Color piece placement"), link_challenge: tr("해결 불가 선언", "Solvability challenge"), link_proof: tr("연결 증명", "Path proof"), link_round_result: tr("연결 라운드 결과", "Link round result"),
+  signal_setup: tr("수식 신호등 준비", "Equation Traffic Light setup"), signal_secret: tr("내 비밀 수식", "Own secret equation"), signal_ready: tr("수식 준비 완료", "Equation ready"), signal_turn: tr("수식 추리 차례", "Equation guess turn"), signal_guess: tr("내 수식 추측", "Own equation guess"), signal_feedback: tr("내 추측 신호", "Own guess feedback"), signal_round_result: tr("수식 대결 결과", "Equation duel result"),
+  flag_setup: tr("만국기 준비", "Flags setup"), flag_phase: tr("국기 관찰·답안", "Flag study and answers"), flag_frame: tr("국기 관찰", "Study a flag"), flag_memory: tr("비공개 기억 메모", "Private memory note"), flag_marks: tr("국기 선택", "Flag choices"), flag_result: tr("라운드 점수", "Round scores"), flag_tiebreak: tr("동률 재경기", "Tiebreak"),
+  rect_setup: tr("유배지 네모 세기 준비", "Exile Rectangle Counting setup"), rect_question: tr("네모 문제 공개", "Rectangle puzzle revealed"), rect_window: tr("네모 세기 생각 시간", "Rectangle Counting thinking window"), rect_buzz: tr("버저", "Buzzer"), rect_attempt: tr("정답 판정", "Answer verdict"), rect_round_result: tr("생존 확정", "Survival secured"), rect_question_end: tr("문제 종료", "Question ended"), rect_timeout: tr("제한 시간 초과", "Time limit exceeded"),
+  gomoku_setup: tr("포인트 오목 준비", "Point Gomoku setup"), gomoku_game: tr("오목 대결 시작", "Gomoku game begins"), gomoku_round: tr("교점 선택 라운드", "Intersection selection round"), gomoku_select: tr("세 교점 공개", "Three intersections revealed"), gomoku_wallet: tr("비공개 포인트", "Private points"), gomoku_bid: tr("비공개 입찰", "Sealed bids"), gomoku_placement: tr("돌 배치 공개", "Stone placements revealed"), gomoku_game_result: tr("오목 대결 결과", "Gomoku game result"), gomoku_finish: tr("최종 본선 복귀", "Final returnee"), gomoku_selection_timeout: tr("교점 선택 시간 초과", "Intersection selection timed out"),
+  grad_setup: tr("그라데이션 준비", "Gradation setup"), grad_match: tr("대결 시작", "Duel begins"),
+  grad_layout: tr("비공개 숫자 배치", "Private number layout"), grad_ready: tr("숫자 배치 완료", "Layout submitted"),
+  grad_round: tr("통 제출 라운드", "Cup submission round"), grad_offer: tr("통 제출", "Cup offered"),
+  grad_selection: tr("내 통 선택", "Own cup selection"), grad_reveal: tr("숫자 공개·승점", "Numbers revealed and scored"),
+  grad_match_result: tr("대결 결과·연승", "Duel result and streak"),
+  hit_setup: tr("HIT, STAY 준비", "HIT, STAY setup"), hit_interest: tr("공공·개인 이익 선택", "Public or self interest"),
+  hit_round: tr("카드 라운드 시작", "Card round begins"), hit_hand: tr("비공개 패", "Private hand"),
+  hit_reveal: tr("첫 카드 동시 공개", "Opening cards revealed"), hit_turn: tr("행동 차례", "Action turn"),
+  hit_bet: tr("베팅", "Bet"), hit_card: tr("HIT / STAY", "HIT / STAY"),
+  hit_showdown: tr("패 공개·팟 정산", "Showdown and pot payout"), hit_bust: tr("칩 소진", "Out of chips"),
+  hit_tiebreak: tr("동시 소진 연장전", "Simultaneous bust tiebreak"), hit_final: tr("결승·감옥 배정", "Final and prison assignments"),
+  hit_discussion: tr("게임 시작 전 대화", "Opening discussion"), hit_discussion_round: tr("대화 턴", "Discussion turn"),
+  hit_discussion_end: tr("대화 종료", "Discussion ends"),
+  tower_setup: tr("수식의 탑 준비", "Tower of Equations setup"),
+  tower_problem: tr("목표 수식 공개", "Target revealed"), tower_bid_window: tr("이동 횟수 입찰", "Move-count bidding"),
+  tower_bid: tr("이동 횟수 제시", "Move-count bid"), tower_challenge: tr("수식 도전", "Equation challenge"),
+  tower_move: tr("블록 이동", "Block move"), tower_verdict: tr("수식 판정", "Equation verdict"),
+  tower_skip: tr("문제 무효", "Problem skipped"), tower_advance: tr("생존 확정·연장전", "Survival and overtime"),
+  word_setup: tr("히든 워드 준비", "Hidden Word setup"), word_envelope: tr("비공개 단어 봉투", "Private word envelope"),
+  word_secret: tr("비공개 출제 단어", "Private hidden word"), word_round: tr("라운드 시작", "Round begins"),
+  word_turn: tr("출제자 차례", "Setter’s turn"), word_phase: tr("힌트 단계", "Hint phase"),
+  word_hint: tr("비공개 힌트 입력", "Private hint submission"), word_similarity: tr("유사도 공개", "Similarity revealed"),
+  word_clue: tr("힌트 단어 공개", "Clue revealed"), word_guess: tr("비공개 답안", "Sealed answer"),
+  word_verdict: tr("정답 판정", "Answer verdict"), word_final: tr("최종 순위", "Final standings"),
+  word_dealer: tr("딜러룸 출입", "Dealer room visit"), word_discussion: tr("대화 시작", "Discussion begins"),
+  word_discussion_round: tr("대화 턴", "Discussion turn"), word_discussion_end: tr("대화 종료", "Discussion ends"),
   sym_setup: tr("대칭 퍼즐 준비", "Symmetrical Puzzle setup"), sym_puzzles: tr("세 색 조각 공개", "Three color piece sets revealed"), sym_tools: tr("조각 세부·전략 검토", "Piece details and strategy reviews"),
   sym_tutorial: tr("조립 연습 예시", "Worked assembly example"),
   sym_window: tr("대칭 퍼즐 조립", "Symmetrical Puzzle assembly"), sym_board: tr("비공개 배치", "Private arrangement"),
@@ -106,6 +145,16 @@ const legacyRelationshipCheckpoints = new Map([
   ["경기 종료", "매치 종료"],
 ]);
 const actions = {
+  janggi_penalty: tr("시간 초과 대리 이동", "Timeout delegated move"), link_first: tr("선후공 선택", "Choose first or second"), link_prove: tr("연결 증명", "Path proof"), janggi_order: tr("비공개 카드 순서", "Private card order"), janggi_move: tr("장기 말 이동", "Janggi move"), link_place: tr("색 조각 배치", "Color piece placement"), link_proof: tr("연결 증명", "Path proof"), signal_secret: tr("비밀 수식 설정", "Set secret equation"), signal_guess: tr("수식 추측", "Equation guess"),
+  grad_prepare: tr("비공개 숫자 배치", "Private number layout"), grad_choose: tr("통 선택", "Choose a cup"),
+  tower_opening_bid: tr("최초 이동 입찰", "Opening move-count bid"), tower_counter_bid: tr("추가 이동 입찰", "Counterbid"),
+  tower_execute: tr("수식 실연", "Demonstrate the equation"),
+  word_envelope: tr("봉투 선택", "Choose an envelope"), word_secret: tr("출제 단어 선택", "Choose a hidden word"),
+  word_hint: tr("힌트 입력", "Submit a hint"), word_guess: tr("정답 제출", "Submit an answer"),
+  word_hint_preparation: tr("힌트 전략 수립", "Hint planning"), word_hint_draft: tr("힌트 초안 작성", "Draft a hint"),
+  word_hint_review: tr("힌트 재검토", "Review the hint"),
+  word_preparation: tr("비공개 전략 준비", "Private preparation"), word_talk: tr("히든 워드 대화", "Hidden Word discussion"),
+  word_guess_preparation: tr("정답 제출 전 검토", "Review before answering"), word_discussion: tr("히든 워드 대화", "Hidden Word discussion"),
   symmetry_arrange: tr("세 색 조립", "Arrange pieces"),
   fence_draw: tr("울타리 그리기", "Draw the loop"),
   secret_think: tr("코드 준비·버저", "Prepare code and buzz"),
@@ -151,7 +200,7 @@ const dialogueTypes = new Set(["public", "room", "whisper", "room_invite", "room
 const rouletteObservations = new Set(["inspection", "shift", "swap"]);
 const rouletteStartingCredits = 16;
 const pokerPhases = {nominate: tr("대결 상대 지목", "Choose an opponent"), memorize: tr("카드 암기 중", "Memorizing cards"), memory_poker: tr("카드 선택 중", "Selecting cards")};
-const matchVenues = {"무거운 13": PrisonScene, "러시안 룰렛": RouletteScene, "돼지 저금통": PiggyScene, "벽바둑 2": WallGoScene, "피스 퍼즐": ExileScene, "달라진 그림 찾기": SpotScene, "비밀 코드": SecretCodeScene, "울타리 치기": LoopFenceScene, "대칭 퍼즐": SymmetryScene};
+const matchVenues = {"FINAL MATCH": FinalScene, "만국기": FlagsScene, "네모 세기": RectangleExileScene, "포인트 오목": PointGomokuScene, "무거운 13": PrisonScene, "러시안 룰렛": RouletteScene, "돼지 저금통": PiggyScene, "벽바둑 2": WallGoScene, "수식의 탑": EquationTowerScene, "HIT, STAY": HitStayScene, "그라데이션": GradationScene, "피스 퍼즐": ExileScene, "달라진 그림 찾기": SpotScene, "비밀 코드": SecretCodeScene, "울타리 치기": LoopFenceScene, "대칭 퍼즐": SymmetryScene};
 const marketActions = {trade: tr("주문", "Order"), speak: tr("발언", "Speak"), move: tr("이동", "Move"), move_room: tr("이동", "Move"), pass: tr("패스", "Pass"),
   respond_invite: tr("초대 응답", "Invitation response"), piece: tr("피스 사용", "Spend a Piece"), secret: tr("시크릿 예약", "Schedule Secret")};
 const marketStartingCash = 100_000;
@@ -200,6 +249,7 @@ function rouletteCreditAction(action) {
 function ruleText(content) {
   content = canonicalGameTitle(content);
   if (content.startsWith("보석 암시장")) content = content.replaceAll("회전", "턴");
+  if (content.startsWith("컬러 링크")) content = content.replace(/\n판 자료:[\s\S]*?\n재현 정책:/, "\n재현 정책:");
   return content.replaceAll("경기 규칙", "게임 규칙")
     .replace(/(선택 5 전후로 각각 \d+)라운드 협상/g, "$1턴 협상")
     .replace(/(\d+)인 경기/g, "참가자 $1명")
@@ -247,6 +297,9 @@ function ruleHeading(title) {
   if (name === "돼지 저금통") return "Piggy Bank · A memory game for four players";
   if (name === "경매 빙고") return "Auction Bingo · Seven regular players and guest G01 · Seven rounds";
   if (name === "벽바둑 2") return "Wall Go II · Three players · Two rounds";
+  if (name === "수식의 탑") return "Tower of Equations · Public stack puzzle for two or three players";
+  if (name === "HIT, STAY") return "HIT, STAY · Semifinal for four or five players";
+  if (name === "그라데이션") return "Gradation · Concealed numbers and cup positions";
   return gameTitle(title);
 }
 
@@ -285,14 +338,20 @@ function record(event, step) {
       .replace("기금은 초과분까지", "조작에 쓴 크레딧은 초과분까지").replace("납부 금액", "사용한 크레딧 수") : ruleText(content),
     action: () => {
       if (credit) return credit.text;
+      if (["janggi_", "link_", "signal_"].some((prefix) => data.phase.startsWith(prefix))) return finalActionText(data.phase, data.action);
+      if (["flag_", "rect_", "gomoku_"].some((prefix) => data.phase.startsWith(prefix))) return lateExileActionText(data.phase, data.action);
       if (data.phase === "symmetry_arrange") return symmetryActionText(data.action);
       if (data.phase === "fence_draw") return fenceActionText(data.action);
       if (data.phase === "secret_think") return codeActionText(data.action);
       if (data.phase.startsWith("picture_")) return pictureActionText(data.phase, displayData.action);
       if (data.phase.startsWith("exile_")) return exileActionText(data.phase, data.action);
       if (data.phase.startsWith("bingo_")) return bingoActionText(data.phase, data.action);
+      if (data.phase.startsWith("word_")) return hiddenActionText(data.phase, data.action);
       if (data.phase.startsWith("pig_")) return pigActionText(data.phase, data.action);
       if (data.phase.startsWith("wall_")) return wallActionText(data.phase, data.action);
+      if (data.phase.startsWith("tower_")) return towerActionText(data.phase, data.action);
+      if (data.phase.startsWith("hit_")) return hitActionText(data.phase, data.action);
+      if (data.phase.startsWith("grad_")) return gradActionText(data.phase, data.action);
       if (["gem_bid", "gem_auction_agreement", "gem_peek", "gem_swap"].includes(data.phase)) return gemActionText(data.phase, data.action);
       if (["gem_talk", "gem_opening_talk", "gem_auction_talk", "gem_after_auction_talk"].includes(data.phase)) {
         const action = parse(data.action);
@@ -398,13 +457,13 @@ function record(event, step) {
   }[type];
   const actor = ["inspection", "shift", "swap", "pass"].includes(type) ? data.player :
     type === "trade_fill" ? event.visible_to[0] : event.agent_name;
-  const fallback = text ? text() : symmetryEventText(type, data) ?? fenceEventText(type, data) ?? codeEventText(type, data) ?? pictureEventText(type, displayData) ?? exileEventText(type, data) ?? wallEventText(type, data) ?? bingoEventText(type, data) ?? pigEventText(type, data) ?? gemEventText(type, data) ?? (typeof data === "string" ? content : readable(displayData));
+  const fallback = text ? text() : finalEventText(type, data) ?? lateExileEventText(type, data) ?? gradEventText(type, data) ?? hitEventText(type, data) ?? towerEventText(type, data) ?? hiddenEventText(type, data) ?? symmetryEventText(type, data) ?? fenceEventText(type, data) ?? codeEventText(type, data) ?? pictureEventText(type, displayData) ?? exileEventText(type, data) ?? wallEventText(type, data) ?? bingoEventText(type, data) ?? pigEventText(type, data) ?? gemEventText(type, data) ?? (typeof data === "string" ? content : readable(displayData));
   return {...event, agent_name: actor, step, label, creditCost: credit?.cost,
     text: type === "grass_phase" && fallback !== content ? fallback : eventText(event, fallback)};
 }
 
-function matchState(events, match, frame, perspective, isMarket, isGemExchange, isBingo) {
-  const state = {feed: [], stacks: {}, penalties: {}, rounds: 0, pigPerspective: perspective, exilePerspective: perspective};
+function matchState(events, match, frame, perspective, isMarket, isGemExchange, isBingo, isHiddenWord) {
+  const state = {feed: [], stacks: {}, penalties: {}, rounds: 0, pigPerspective: perspective, exilePerspective: perspective, wordPerspective: perspective, hitPerspective: perspective, gradPerspective: perspective, finalPerspective: perspective, initialFinalKind: finalKindForTitle(match.game), finalScores: match.final_scores ? {...match.final_scores} : undefined};
   const sceneSteps = [];
   let grassNotes = 0;
   for (let index = 0; index < frame; index++) {
@@ -427,8 +486,8 @@ function matchState(events, match, frame, perspective, isMarket, isGemExchange, 
       sceneSteps.push({phase, step: index + 1, events: [event],
         round: state.negotiation?.round ?? Math.floor(grassNotes / match.players.length) + 1});
       if (type === "discussion_note" && !state.negotiation) grassNotes++;
-    } else if (isMarket || isGemExchange || isBingo) {
-      sceneSteps.push({phase: isBingo ? "bingo_discussion" : isGemExchange ? "gem_talk" : "market_turn", step: index + 1, events: [event]});
+    } else if (isMarket || isGemExchange || isBingo || isHiddenWord) {
+      sceneSteps.push({phase: isHiddenWord ? "word_talk" : isBingo ? "bingo_discussion" : isGemExchange ? "gem_talk" : "market_turn", step: index + 1, events: [event]});
     }
     // Older logs saved the boards with the result. Rebuild each public reveal at its first recorded phase marker.
     if (state.pokerMode && (type === "action" || type === "decision_note") &&
@@ -444,14 +503,22 @@ function matchState(events, match, frame, perspective, isMarket, isGemExchange, 
     }
     if (perspective !== "operator" && event.visible_to !== "all" && !event.visible_to.includes(perspective)) continue;
     state.feed.push({...record(event, index + 1), round: state.rounds});
+    if (["final_", "janggi_", "link_", "signal_"].some((prefix) => type.startsWith(prefix))) applyFinalEvent(state, type, data, state.feed.at(-1));
     if (isGemExchange) applyGemEvent(state, type, data, event);
     if (isBingo) applyBingoEvent(state, type, data, state.feed.at(-1));
+    if (isHiddenWord) applyHiddenEvent(state, type, data, state.feed.at(-1));
+    if (type.startsWith("flag_")) applyFlagEvent(state, type, data, state.feed.at(-1));
+    if (type.startsWith("rect_")) applyRectEvent(state, type, data, state.feed.at(-1));
+    if (type.startsWith("gomoku_")) applyGomokuEvent(state, type, data, state.feed.at(-1));
     if (type.startsWith("sym_")) applySymmetryEvent(state, type, data, state.feed.at(-1));
     if (type.startsWith("fence_")) applyFenceEvent(state, type, data, state.feed.at(-1));
     if (type.startsWith("code_")) applyCodeEvent(state, type, data, state.feed.at(-1));
     if (type.startsWith("picture_")) applyPictureEvent(state, type, data, state.feed.at(-1));
     if (type.startsWith("exile_")) applyExileEvent(state, type, data, state.feed.at(-1));
     if (type.startsWith("wall_")) applyWallEvent(state, type, data, state.feed.at(-1));
+    if (type.startsWith("tower_")) applyTowerEvent(state, type, data, state.feed.at(-1));
+    if (type.startsWith("hit_")) applyHitEvent(state, type, data, state.feed.at(-1));
+    if (type.startsWith("grad_")) applyGradEvent(state, type, data, state.feed.at(-1));
     if (type.startsWith("pig_") || (type === "action" && ["pig_doubt", "pig_challenge"].includes(data.phase))) {
       applyPigEvent(state, type, data, state.feed.at(-1));
     }
@@ -602,10 +669,11 @@ function matchState(events, match, frame, perspective, isMarket, isGemExchange, 
       case "match_result": state.result = data; break;
     }
   }
-  if (match.board || isMarket || isGemExchange || isBingo) {
+  if (match.board || isMarket || isGemExchange || isBingo || isHiddenWord) {
     const scores = match.board ? Object.fromEntries(match.players.map((name) => [name, 0])) : {};
     state.scene = snapshot({scores, steps: sceneSteps}, sceneSteps.length, perspective);
     if (isGemExchange) state.scene.scores = state.gemScores ?? {};
+    if (isHiddenWord) state.scene.scores = state.wordScores ?? {};
     const roomLabels = new Map(state.scene.feed.filter((event) => event.msg_type === "room")
       .map(({step, label}) => [step, label]));
     for (const event of state.feed) {
@@ -1094,6 +1162,14 @@ function RouletteInformation({state, replay}) {
 }
 
 function Stage({state, replay, choiceResult, gemExchange}) {
+  if (finalKindForTitle(replay.match.game)) return <FinalStage state={state} players={replay.match.players} />;
+  if (replay.match.game.endsWith(" · 만국기")) return <FlagsStage state={state} replay={replay} />;
+  if (replay.match.game.endsWith(" · 네모 세기")) return <RectangleExileStage state={state} replay={replay} />;
+  if (replay.match.game.endsWith(" · 포인트 오목")) return <PointGomokuStage state={state} replay={replay} />;
+  if (replay.match.game.endsWith(" · 그라데이션")) return <GradationStage state={state} players={replay.match.players} />;
+  if (replay.match.game.endsWith(" · HIT, STAY")) return <HitStayStage state={state} players={replay.match.players} />;
+  if (replay.match.game.endsWith(" · 수식의 탑")) return <EquationTowerStage state={state} players={replay.match.players} />;
+  if (replay.match.game.endsWith(" · 히든 워드")) return <HiddenWordStage state={state} replay={replay} />;
   if (canonicalGameTitle(replay.match.game).endsWith(" · 대칭 퍼즐")) return <SymmetryStage state={state} replay={replay} />;
   if (canonicalGameTitle(replay.match.game).endsWith(" · 울타리 치기")) return <LoopFenceStage state={state} replay={replay} />;
   if (canonicalGameTitle(replay.match.game).endsWith(" · 비밀 코드")) return <SecretCodeStage state={state} replay={replay} />;
@@ -1211,18 +1287,24 @@ export function MatchReplay({replay, transport, caseName}) {
   const indexInCase = matches.findIndex(({id}) => id === replay.id);
   const nextMatch = indexInCase >= 0 ? matches[indexInCase + 1] : match.next_match;
   const [subtitle, name] = canonicalGameTitle(match.game).split(" · ");
+  const isFinal = Boolean(finalKindForTitle(match.game));
   const isMarket = name === "미스터리 거래소";
   const isRoulette = name === "러시안 룰렛";
   const isHeavy13 = name === "무거운 13";
   const isGemExchange = name === "보석 암시장";
   const isPiggyBank = name === "돼지 저금통";
   const isBingo = name === "경매 빙고";
+  const isHiddenWord = name === "히든 워드";
   const isWallGo = name === "벽바둑 2";
+  const isTower = name === "수식의 탑";
+  const isHitStay = name === "HIT, STAY";
+  const isGradation = name === "그라데이션";
   const isExile = name === "피스 퍼즐";
   const isSpot = name === "달라진 그림 찾기";
   const isCode = name === "비밀 코드";
   const isFence = name === "울타리 치기";
   const isSymmetry = name === "대칭 퍼즐";
+  const isFlags = name === "만국기", isRect = name === "네모 세기", isGomoku = name === "포인트 오목";
   const [tab, setTab] = useState("all");
   const events = useMemo(() => match.steps.map(({events: [event]}) => {
     const data = parse(event.content);
@@ -1231,22 +1313,29 @@ export function MatchReplay({replay, transport, caseName}) {
     }
     return {...event, data};
   }), [match]);
-  const state = useMemo(() => matchState(events, match, frame, view, isMarket, isGemExchange, isBingo), [events, match, frame, view, isMarket, isGemExchange, isBingo]);
+  const silentHiddenWord = isHiddenWord && events.find((event) => event.msg_type === "word_setup")?.data.discussion === false;
+  const state = useMemo(() => matchState(events, match, frame, view, isMarket, isGemExchange, isBingo, isHiddenWord), [events, match, frame, view, isMarket, isGemExchange, isBingo, isHiddenWord]);
   const {gemCards} = state;
   const drawGemMap = useCallback((canvas) => drawGemSet(canvas, gemCards), [gemCards]);
   const {bingoChoices} = state;
   const drawBingoMap = useCallback((canvas) => drawBingoSet(canvas, bingoChoices), [bingoChoices]);
   const choices = useMemo(() => match.board ? choiceResults(state, match.players, view) : [], [state, match, view]);
   const choiceResult = choices.find(({value}) => value === state.choice?.number);
-  const chapterOptions = events.flatMap(({msg_type: type, data}, index) => {
-    const label = (type === "rules" ? (index === 0 ? tr("게임 규칙", "Game rules") : ruleHeading(ruleText(data.split("\n", 1)[0]))) : chapters[type]) ??
+  const chapterOptions = isFinal ? finalChapterOptions(events, frame) : events.slice(0, frame).flatMap(({msg_type: type, data, visible_to}, index) => {
+    if (view !== "operator" && visible_to !== "all" && !visible_to.includes(view)) return [];
+    const lateChapter = ["flag_setup", "flag_phase", "flag_result", "flag_tiebreak", "rect_setup", "rect_question", "rect_round_result", "rect_question_end", "gomoku_setup", "gomoku_game", "gomoku_round", "gomoku_placement", "gomoku_game_result", "gomoku_finish"].includes(type) ? lateExileEventText(type, data) : null;
+    const label = lateChapter ?? (type === "rules" ? (index === 0 ? tr("게임 규칙", "Game rules") : ruleHeading(ruleText(data.split("\n", 1)[0]))) : chapters[type]) ??
       (["round", "market", "gem_round"].includes(type) ? roundLabel(data.round) : null) ??
       (type === "gem_preparation" ? gemEventText(type, data) : null) ??
       (type === "gem_discussion" ? gemDiscussionLabel(data) : null) ??
       (type === "gem_auction_round" && data.manito_reveal ? tr("마니또 확인 · 피스 경매", "Manito reveal and Piece auction") : null) ??
       (type === "gem_strategy" ? gemEventText(type, data) : null) ??
       (["bingo_preparation", "bingo_discussion", "bingo_round", "bingo_result", "bingo_reveal"].includes(type) ? bingoEventText(type, data) : null) ??
+      (["word_discussion", "word_round", "word_turn", "word_phase", "word_clue", "word_verdict", "word_final"].includes(type) ? hiddenEventText(type, data, state.wordSetup) : null) ??
       (["wall_setup", "wall_end", "wall_replay", "wall_advance"].includes(type) ? wallEventText(type, data) : null) ??
+      (["tower_setup", "tower_problem", "tower_challenge", "tower_verdict", "tower_advance"].includes(type) ? towerEventText(type, data) : null) ??
+      (["hit_setup", "hit_interest", "hit_round", "hit_showdown", "hit_bust", "hit_final", "hit_tiebreak"].includes(type) ? hitEventText(type, data) : null) ??
+      (["grad_setup", "grad_match", "grad_reveal", "grad_match_result"].includes(type) ? gradEventText(type, data) : null) ??
       (type === "sym_finish" ? tr(`${data.rank}번째 세 색 완성 판정`, `Three-color finish verdict ${data.rank}`) : null) ??
       (["sym_setup", "sym_puzzles", "sym_tools", "sym_tutorial", "sym_reveal"].includes(type) ? symmetryEventText(type, data) : null) ??
       (type === "fence_finish" ? tr(`${data.rank}번째 완성 판정`, `Finish verdict ${data.rank}`) : null) ??
@@ -1265,10 +1354,10 @@ export function MatchReplay({replay, transport, caseName}) {
   });
   const views = [{value: "operator", label: tr("운영자 · 전체 기록", "Operator · Full log")}, {value: "public", label: tr("공개 시점", "Public view")},
     ...match.players.map((name) => ({value: name, label: tr(`${name} 시점`, `${name}’s view`)}))];
-  const Venue = matchVenues[name];
-  const dialogueTabs = state.scene || isRoulette || isPiggyBank;
-  const logTabs = dialogueTabs || isExile || isSpot || isCode || isFence || isSymmetry;
-  const ranking = isMarket || isGemExchange || isBingo ? state.result?.ranking ?? state.market?.ranking ?? state.bingoReveal?.ranking : null;
+  const Venue = isFinal ? FinalScene : matchVenues[name];
+  const dialogueTabs = !silentHiddenWord && (state.scene || isRoulette || isPiggyBank || isHitStay);
+  const logTabs = isFinal || dialogueTabs || isGradation || isTower || isHiddenWord || isExile || isSpot || isCode || isFence || isSymmetry || isFlags || isRect || isGomoku;
+  const ranking = isMarket || isGemExchange || isBingo || isHiddenWord ? state.result?.ranking ?? state.market?.ranking ?? state.bingoReveal?.ranking : null;
   const playerDetails = ranking ? new Map(ranking.map((player, index) => [player, {
     rank: tr(`${index + 1}위`, `Rank ${index + 1}`), status: state.result?.eliminated.includes(player) ? "탈락" :
       state.result?.living.includes(player) ? "생활동" : state.result?.prison.includes(player) ? "감옥동" : null,
@@ -1286,7 +1375,7 @@ export function MatchReplay({replay, transport, caseName}) {
   const strategies = state.feed.filter(isStrategy);
   const visible = tab === "talk" ? dialogue : tab === "strategy" ? strategies : state.feed;
   const latest = state.feed.at(-1);
-  const records = selected ? <Participant key={selected} state={participantState} player={selected} players={match.players}
+  const records = isFinal ? <FinalRecords state={state} replay={replay} /> : selected ? <Participant key={selected} state={participantState} player={selected} players={match.players}
     onSeek={replay.seek} onClose={() => { replay.choosePlayer(""); setTab(dialogueTabs ? "talk" : "all"); }} unit="번째 기록" /> :
     <section className="caption match-log" aria-label={tr("플레이 기록", "Play log")}>
       {logTabs && <TabList role="tablist" aria-label={tr("기록 종류", "Log categories")} size="sm" value={tab} onChange={setTab} hasDivider>
@@ -1294,7 +1383,7 @@ export function MatchReplay({replay, transport, caseName}) {
         {dialogueTabs && <Tab id="match-talk" value="talk" label={tr("대화", "Conversation")} panelId="match-log-panel" />}
         <Tab id="match-strategy" value="strategy" label={tr("전략 메모", "Strategy notes")} panelId="match-log-panel" />
       </TabList>}
-      <div id="match-log-panel" role={logTabs ? "tabpanel" : undefined} aria-labelledby={logTabs ? `match-${tab}` : undefined}>
+      <div id="match-log-panel" className="match-info-scroll" tabIndex={0} role={logTabs ? "tabpanel" : undefined} aria-labelledby={logTabs ? `match-${tab}` : undefined}>
         <MatchFeed events={visible.slice(tab === "all" ? -25 : -160)} onSeek={replay.seek} unit="번째 기록"
           emptyText={tab === "strategy" ? tr("이 시점에 볼 수 있는 전략 메모가 없어요.", "No strategy notes are visible at this point.") : undefined} />
       </div>
@@ -1302,19 +1391,23 @@ export function MatchReplay({replay, transport, caseName}) {
   return <main className={match.board ? "shell replay full-match either-or" : "shell replay full-match"}>
     <div className="heading"><div className="match-heading-title">
       {caseName && <p className="match-case-name">{caseName}</p>}
-      <div className="match-title"><h1>{gameTitle(name || subtitle)}</h1>{name && <span>{gameTitle(subtitle)}</span>}</div>
+      <div className="match-title"><h1>{isFinal ? gameTitle(match.game) : gameTitle(name || subtitle)}</h1>{name && !isFinal && <span>{gameTitle(subtitle)}</span>}</div>
     </div>
       <div className="match-heading-details">
         {nextMatch ?
           <Button label={`${tr("다음 매치 보기", "Watch next match")} · ${gameTitle(nextMatch.game)}`}
             href={runHref(nextMatch.id, caseRecord?.id)} variant="primary" size="sm" /> :
-          state.result && caseRecord && <p className="muted">{isSymmetry ?
+          state.result && caseRecord && <p className="muted">{isFinal ? state.finalFinish ? tr("7일차 결승전을 마쳤어요.", "The Day 7 final is complete.") : tr(`${subtitle}를 마쳤어요.`, `${gameTitle(subtitle)} is complete.`) : isFlags || isRect || isGomoku ? tr("유배지 매치를 마쳤어요.", "The exile match is complete.") : isSymmetry ?
             tr("다섯 번째 유배지 매치를 마쳤어요.", "End of the fifth exile match.") : isFence ?
             tr("네 번째 유배지 매치를 마쳤어요.", "End of the fourth exile match.") : isCode ?
             tr("세 번째 유배지 매치를 마쳤어요.", "End of the third exile match.") : isSpot ?
             tr("두 번째 유배지 매치를 마쳤어요.", "End of the second exile match.") : isExile ?
             tr("첫 유배지 매치를 마쳤어요.", "End of the first exile match.") : isWallGo ?
-            tr("4일차까지 마쳤어요.", "End of Day 4.") : isBingo ?
+            tr("4일차까지 마쳤어요.", "End of Day 4.") : isGradation ?
+            tr("6일차까지 마쳤어요.", "End of Day 6.") : isHitStay ?
+            tr("6일차 메인 매치를 마쳤어요.", "End of Day 6 Main Match.") : isTower ?
+            tr("5일차까지 마쳤어요.", "End of Day 5.") : isHiddenWord ?
+            tr("5일차 메인 매치를 마쳤어요.", "End of Day 5 Main Match.") : isBingo ?
             tr("4일차 메인 매치를 마쳤어요.", "End of Day 4 Main Match.") : isPiggyBank ?
             tr("3일차까지 마쳤어요.", "End of Day 3.") : isGemExchange ?
             tr("3일차 메인 매치를 마쳤어요.", "End of Day 3 Main Match.") : caseRecord.matches.length === 4 ?
@@ -1322,14 +1415,15 @@ export function MatchReplay({replay, transport, caseName}) {
         <p className="muted match-models">{modelLabel(match)}</p>
       </div>
     </div>
-    <div className={match.board ? "either-or-stage" : isMarket || isGemExchange || isBingo || Venue ? "venue-stage" : undefined}>
+    <div className={match.board ? "either-or-stage" : isMarket || isGemExchange || isBingo || isHiddenWord || Venue ? "venue-stage" : undefined}>
       {state.scene && <RoomScene state={state.scene} players={match.players} frame={frame} following={replay.mode === "follow"}
+          showConversation={!silentHiddenWord}
           row={latest?.step === frame ? {player: latest.agent_name} : undefined} selected={selected}
           onChoose={replay.choosePlayer} playerDetails={playerDetails} drawMap={isBingo ? drawBingoMap : isGemExchange ? drawGemMap : undefined}
           getPoint={isBingo ? bingoSetPoint : isGemExchange ? gemSetPoint : undefined}
           getWhisperPoints={isBingo ? bingoWhisperPoints : undefined}
           dealerVisits={isBingo ? state.bingoDealerVisits : undefined} dealerPhase={isBingo ? state.bingoDealerPhase : undefined}
-          label={isBingo ? tr("경매 빙고 메인홀", "Auction Bingo main hall") : isGemExchange ? tr("보석 암시장 메인홀", "Gem Black Market main hall") :
+          label={isHiddenWord ? tr("히든 워드 메인홀", "Hidden Word main hall") : isBingo ? tr("경매 빙고 메인홀", "Auction Bingo main hall") : isGemExchange ? tr("보석 암시장 메인홀", "Gem Black Market main hall") :
             isMarket ? tr("미스터리 거래소 메인홀", "Mystery Stock Exchange main hall") : tr("전체 세트장", "Full set")} />}
       {Venue && <Venue players={match.players} state={state} frame={frame} selected={selected} onChoose={replay.choosePlayer} />}
       <section className="match-state" aria-label={tr("현재 판세", "Current game state")}><Stage state={state} replay={replay} choiceResult={choiceResult} gemExchange={isGemExchange} /></section>
@@ -1348,18 +1442,26 @@ export function MatchReplay({replay, transport, caseName}) {
         <Selector label={tr("관전 시점", "Viewpoint")} isLabelHidden value={view} size="sm" options={views} onChange={replay.chooseView} />
       </div>
     </div>
-    {match.board || isMarket || isRoulette || isHeavy13 || isGemExchange || isPiggyBank || isBingo || isWallGo || isExile || isSpot || isCode || isFence || isSymmetry ? <div className="match-details">
+    {match.board || isMarket || isRoulette || isHeavy13 || isGemExchange || isPiggyBank || isBingo || isHiddenWord || isWallGo || isTower || isHitStay || isGradation || isExile || isSpot || isCode || isFence || isSymmetry || isFlags || isRect || isGomoku || isFinal ? <div className="match-details">
       {records}
+      {isFinal && <FinalInformation key={replay.id} state={state} replay={replay} />}
       {isMarket && <MarketInformation key={replay.id} state={state} replay={replay} />}
       {isRoulette && <RouletteInformation key={replay.id} state={state} replay={replay} />}
       {isHeavy13 && <Heavy13Information key={replay.id} state={state} replay={replay} />}
       {isGemExchange && <GemInformation key={replay.id} state={state} replay={replay} />}
       {isPiggyBank && <PiggyInformation key={replay.id} state={state} replay={replay} />}
       {isBingo && <BingoInformation key={replay.id} state={state} replay={replay} />}
+      {isHiddenWord && <HiddenWordInformation key={replay.id} state={state} replay={replay} />}
       {isWallGo && <WallGoInformation key={replay.id} state={state} replay={replay} />}
+      {isTower && <EquationTowerInformation key={replay.id} state={state} replay={replay} />}
+      {isHitStay && <HitStayInformation key={replay.id} state={state} replay={replay} />}
+      {isGradation && <GradationInformation key={replay.id} state={state} replay={replay} />}
       {isSpot && <SpotInformation key={replay.id} state={state} replay={replay} />}
       {isCode && <SecretCodeInformation key={replay.id} state={state} replay={replay} />}
       {isFence && <LoopFenceInformation key={replay.id} state={state} replay={replay} />}
+      {isFlags && <FlagsInformation key={replay.id} state={state} replay={replay} />}
+      {isRect && <RectangleExileInformation key={replay.id} state={state} replay={replay} />}
+      {isGomoku && <PointGomokuInformation key={replay.id} state={state} replay={replay} />}
       {isSymmetry && <SymmetryInformation key={replay.id} state={state} replay={replay} />}
       {isExile && <ExileInformation key={replay.id} state={state} replay={replay} />}
       {match.board && <MatchInformation key={replay.id} state={state} replay={replay} choices={choices} />}
