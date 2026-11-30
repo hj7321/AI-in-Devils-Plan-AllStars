@@ -6,13 +6,14 @@ import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {after, test} from "node:test";
 import {build} from "esbuild";
+import {createElement} from "react";
 
 const directory = mkdtempSync(join(tmpdir(), "late-exile-ui-"));
 after(() => rmSync(directory, {recursive: true, force: true}));
 const require = createRequire(import.meta.url), api = {};
 for (const language of ["ko", "en"]) {
   const bundle = join(directory, `${language}.cjs`);
-  await build({stdin: {contents: `import React from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; import {MatchReplay} from './match-replay.jsx'; export * from './late-exile.jsx'; export {rulesSummary} from './rule-summaries.js'; export {gameTitle} from './locale.js'; export const render = replay => renderToStaticMarkup(<MatchReplay replay={replay} transport={null}/>);`, loader: "jsx", resolveDir: dirname(fileURLToPath(import.meta.url))}, outfile: bundle, bundle: true, platform: "node", format: "cjs", logLevel: "silent", loader: {".css": "empty", ".woff2": "empty", ".md": "text"}, define: {STATIC_REPLAY_BUILD: "false", "process.env.NODE_ENV": '"production"', "globalThis.location": JSON.stringify({search: language === "en" ? "?lang=en" : ""})}});
+  await build({stdin: {contents: `import React from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; import {MatchReplay} from './match-replay.jsx'; export * from './late-exile.jsx'; export {rulesSummary} from './rule-summaries.js'; export {gameTitle} from './locale.js'; export {Table} from './records.jsx'; export const render = replay => renderToStaticMarkup(<MatchReplay replay={replay} transport={null}/>);`, loader: "jsx", resolveDir: dirname(fileURLToPath(import.meta.url))}, outfile: bundle, bundle: true, platform: "node", format: "cjs", logLevel: "silent", loader: {".css": "empty", ".woff2": "empty", ".md": "text"}, define: {STATIC_REPLAY_BUILD: "false", "process.env.NODE_ENV": '"production"', "globalThis.location": JSON.stringify({search: language === "en" ? "?lang=en" : ""})}});
   api[language] = require(bundle);
 }
 const noop = () => {}, four = ["P01", "P02", "P03", "P04"], two = four.slice(0, 2);
@@ -42,6 +43,19 @@ const gomokuSteps = [gomokuSetup, gameStart(), gomokuRound,
   event("gomoku_bid", {game: 1, round: 1, player: "P02", bids: [112, 223, 334], spent: 669, remaining: 323, carry: 161}, ["P02"], "P02")];
 const placement = event("gomoku_placement", {game: 1, round: 1, selector: "P01", points, owners: ["P01", "P02", "P01"], stones: [{x: 1, y: 1, player: "P01"}, {x: 2, y: 1, player: "P02"}, {x: 3, y: 1, player: "P01"}], winning_lines: {P01: [], P02: []}});
 const gomokuRender = (steps, options) => render(steps, "유배지 매치 8 · 포인트 오목", two, options);
+
+test("tables keep distinct row identities for pending ranks, ties and element labels", () => {
+  for (const language of ["ko", "en"]) {
+    for (const ranks of [["–", "–", "–", "–"], [1, 1, 1, 4], [1, 2, 3, 4],
+                         four.map((player) => createElement("span", null, player))]) {
+      const rows = four.map((player, index) => [ranks[index], player, index]);
+      const table = api[language].Table({caption: "Scores", headers: ["Rank", "Player", "Score"], rows});
+      const body = table.props.children.props.children.find((child) => child.type === "tbody");
+      assert.equal(body.props.children.length, four.length);
+      assert.equal(new Set(body.props.children.map((row) => row.key)).size, four.length);
+    }
+  }
+});
 
 for (const language of ["ko", "en"]) {
   test(`${language}: Flags uses four distinct platforms, retains strategy tabs and hides study images while answering`, () => {
