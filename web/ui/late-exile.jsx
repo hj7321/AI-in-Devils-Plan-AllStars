@@ -271,7 +271,7 @@ export function RectangleExileInformation({state, replay}) {
 function GomokuBoard({state}) {
   const size = state.gomokuSetup?.size ?? 15, step = 36, position = (n) => 58 + (n - 1) * step;
   const placement = state.gomokuPlacements?.at(-1);
-  const wins = placement?.game === state.gomokuGame?.game ? Object.values(placement.winning_lines ?? {}).flat() : [];
+  const wins = placement && placement.game === state.gomokuGame?.game ? Object.values(placement.winning_lines ?? {}).flat() : [];
   return <svg className="gomoku-board" viewBox="0 0 620 620" role="img" aria-label={tr("15×15 포인트 오목 판", "15×15 Point Gomoku board")} data-board-size={size}>
     <rect width="620" height="620" rx="6" fill="#c59a58" stroke="#edd095" strokeWidth="5" />
     {Array.from({length: size}, (_, i) => <g key={i}><path d={`M${position(1)} ${position(i + 1)}H${position(size)}M${position(i + 1)} ${position(1)}V${position(size)}`} stroke="#5a4126" strokeWidth="1.4" /><text x={position(i + 1)} y="35" textAnchor="middle">{i + 1}</text><text x="30" y={position(i + 1) + 5} textAnchor="middle">{i + 1}</text></g>)}

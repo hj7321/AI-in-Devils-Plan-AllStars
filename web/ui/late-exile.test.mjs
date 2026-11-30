@@ -179,6 +179,26 @@ for (const language of ["ko", "en"]) {
     assert.equal((html.match(/data-status="safe"/g) ?? []).length, 2);
     assert.equal((html.match(/data-status="eliminated"/g) ?? []).length, 2);
   });
+  test(`${language}: every Point Gomoku prefix renders its empty board before placement without future selections or private data`, () => {
+    const steps = [...gomokuSteps, placement];
+    const selectionFrame = gomokuSteps.findIndex((step) => step.events[0].msg_type === "gomoku_select") + 1;
+    for (const view of ["operator", "public", "P01"]) {
+      for (let frame = 0; frame <= gomokuSteps.length; frame++) {
+        const html = gomokuRender(steps, {language, view, selected: "P02", frame});
+        assert.match(html, /data-board-size="15"/, `${view}, frame ${frame}`);
+        assert.doesNotMatch(html, /data-stone-player=|data-winning-line=/, `${view}, frame ${frame}`);
+        assert.equal((html.match(/data-selected-point=/g) ?? []).length, frame < selectionFrame ? 0 : 3, `${view}, frame ${frame}`);
+        const text = plainText(html);
+        if (view === "public") assert.doesNotMatch(text, /991|992|771|772|111|222|333|112|223|334/);
+        if (view === "P01") {
+          assert.doesNotMatch(text, /992|772|112|223|334/);
+          if (frame >= 4) assert.match(text, /991/);
+          else assert.doesNotMatch(text, /991|771/);
+          if (frame < 7) assert.doesNotMatch(text, /111|222|333/);
+        }
+      }
+    }
+  });
   test(`${language}: Point Gomoku fits a 15×15 board, colors stones clearly, and never publishes private bids or carry`, () => {
     const publicView = gomokuRender([...gomokuSteps, placement], {language});
     assert.match(publicView, /viewBox="0 0 620 620"/);
