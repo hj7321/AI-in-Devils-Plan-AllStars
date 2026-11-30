@@ -178,7 +178,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--color-accent); 
 .match-heading-title { min-width: 0; }
 .match-case-name { margin-bottom: 2px; color: var(--color-accent); font: 700 12px/1.5 var(--pixel-font); }
 .match-heading-details { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; max-width: 100%; margin-inline-start: auto; text-align: right; }
-.match-heading-details a { max-width: 100%; font-family: var(--pixel-font); }
+.match-heading-details a { max-width: 100%; height: auto; min-height: 28px; padding-block: 4px; font-family: var(--pixel-font); }
 .match-heading-details a span { white-space: normal; }
 .match-models { white-space: pre-line; }
 .match-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 13px; }
@@ -218,7 +218,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--color-accent); 
 .match-info [role="tablist"] { margin-bottom: 6px; }
 :is(.match-log, .match-info) [role="tablist"] { max-width: 100%; overflow-x: auto; }
 .match-info-games { display: flex; flex-wrap: wrap; gap: 4px; }
-.match-info-scroll { max-height: 25rem; overflow: auto; scrollbar-gutter: stable; }
+.match-info-scroll { max-height: 25rem; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .match-info-scroll .match-table caption { padding-top: 8px; }
 .match-info h3 { margin-block: 8px 5px; font: 700 15px/1.5 var(--pixel-font); }
 .match-info .muted { margin-block: 7px; font-size: 13px; }
@@ -296,7 +296,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--color-accent); 
 .poker-community .poker-card strong { display: grid; justify-items: center; gap: 3px; font-size: 15px; line-height: 1; }
 .poker-community .poker-card strong span:last-child { font-size: 19px; }
 .match-roster { line-height: 1.7; overflow-wrap: anywhere; }
-.match-log .feed { max-height: 25rem; overflow: auto; }
 .match-log .entry > :last-child { white-space: pre-wrap; overflow-wrap: anywhere; }
 .full-match .context { flex-wrap: wrap; }
 .set-map { display: block; width: 100%; height: 100%; }
@@ -528,6 +527,10 @@ button.gem-card { cursor: pointer; }
 .participant-scroll { max-height: min(34vh, 310px); overflow: auto; padding-inline-end: 5px; }
 .participant-scroll .entry > span:last-child { white-space: pre-wrap; }
 
+@media (max-width: 1100px) {
+  .mast-with-picker { grid-template: "brand picker" auto "nav nav" auto / minmax(0, 1fr) minmax(0, 46%); gap: 0 10px; }
+}
+
 @media (max-width: 820px) {
   .home-hero { grid-template-columns: minmax(0, 1fr); }
   .home-set { width: min(100%, 560px); }
@@ -540,7 +543,6 @@ button.gem-card { cursor: pointer; }
   .shell { width: calc(100% - 24px); }
   .case-dialog .home-case-grid { grid-template-columns: minmax(0, 1fr); }
   .mast-inner:not(.mast-with-picker) { grid-template: "brand" auto "nav" auto / minmax(0, 1fr); }
-  .mast-with-picker { grid-template: "brand picker" auto "nav nav" auto / minmax(0, 1fr) minmax(0, 46%); gap: 0 10px; }
   .either-or.shell { width: calc(100% - 24px); }
   .replay { padding-top: 11px; }
   .full-match .heading { flex-wrap: wrap; }

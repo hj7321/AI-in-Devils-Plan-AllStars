@@ -27,6 +27,7 @@
 .grad-scene-status.grad-revealed { background: #29382f; color: #d0e4bc; }
 .grad-stage, .grad-information { min-width: 0; overflow-wrap: anywhere; }
 .grad-information.caption { display: block; }
+.grad-information [role="tablist"] { max-width: 100%; overflow-x: auto; }
 .grad-stage h2 { margin-top: 0; }
 .grad-stage h3, .grad-information h3 { margin: 10px 0 7px; font-size: 13px; }
 .grad-phase { color: #edcf96; font-weight: 700; }

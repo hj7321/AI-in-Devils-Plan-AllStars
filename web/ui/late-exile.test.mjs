@@ -73,6 +73,67 @@ test("tables keep distinct row identities for pending ranks, ties and element la
 });
 
 for (const language of ["ko", "en"]) {
+  test(`${language}: all arena footers prioritize completed results over the last active phase`, () => {
+    const footer = (html) => plainText(html.match(/<text[^>]*class="exile-room-caption"[^>]*>([\s\S]*?)<\/text>/)?.[1] ?? "").trim();
+    const flags = [...flagSteps, flagResults];
+    const flagsEnd = event("match_result", {ranking: four, survivors: four.slice(0, 3), eliminated: ["P04"], scores: equalScores(3)});
+    const rectangles = [rectSetup, rectQuestion()];
+    const rectanglesEnd = event("match_result", {ranking: four, survivors: two, eliminated: four.slice(2)});
+    const completed = language === "ko" ? "최종 결과 · 경기 종료" : "Final results · Match complete";
+    for (const [renderGame, steps, ending] of [[flagRender, flags, flagsEnd], [rectRender, rectangles, rectanglesEnd]]) {
+      assert.notEqual(footer(renderGame(steps, {language})), completed);
+      assert.equal(footer(renderGame([...steps, ending], {language})), completed);
+    }
+    const gomoku = [...gomokuSteps, placement, event("gomoku_round", {game: 1, round: 8, selector: "P02"})];
+    const finish = event("gomoku_finish", {winner: "P02", eliminated: ["P01"], pieces_awarded: {P01: 0, P02: 5}});
+    const result = event("match_result", {ranking: ["P02", "P01"], survivors: ["P02"], eliminated: ["P01"], pieces: {P01: 0, P02: 5}});
+    assert.equal(footer(gomokuRender(gomoku, {language})), language === "ko" ? "8라운드 · P02 교점 선택" : "Round 8 · P02 selects intersections");
+    for (const ending of [[finish], [result], [finish, result]]) {
+      assert.equal(footer(gomokuRender([...gomoku, ...ending], {language})), language === "ko" ? "P02 · 본선 복귀" : "P02 · Returns to main match");
+    }
+  });
+  test(`${language}: late-exile information panels remain keyboard accessible with long histories and explain empty states`, () => {
+    const manyFlags = [flagSetup, ...Array.from({length: 40}, (_, index) => flagScoreEvent(index + 1, equalScores(3), equalScores(3 * (index + 1)), index > 2))];
+    const manyRectangles = [rectSetup, ...Array.from({length: 40}, (_, index) => [rectQuestion(index + 1),
+      event("rect_attempt", {round: 1, question: index + 1, player: "P01", count: index, correct: false})]).flat()];
+    const manyPlacements = [gomokuSetup, gameStart(), ...Array.from({length: 40}, (_, index) => {
+      const data = JSON.parse(placement.events[0].content);
+      return event("gomoku_placement", {...data, round: index + 1});
+    })];
+    for (const [renderGame, history, panel, labelledBy] of [[flagRender, manyFlags, "flag-information-panel", "flag-rounds"],
+      [rectRender, manyRectangles, "rect-information-panel", "rect-attempts"],
+      [gomokuRender, manyPlacements, "gomoku-information-panel", "gomoku-placements"]]) {
+      for (const steps of [[], history]) {
+        const html = renderGame(steps, {language});
+        const tag = html.match(new RegExp(`<div[^>]*id="${panel}"[^>]*>`))?.[0];
+        assert.ok(tag, panel);
+        assert.match(tag, /role="tabpanel"/);
+        assert.match(tag, /tabindex="0"/, "scrolling histories must be reachable by keyboard");
+        assert.match(tag, new RegExp(`aria-labelledby="${labelledBy}"`));
+        assert.ok(html.includes(`id="${labelledBy}"`), "panel is named by its active tab");
+      }
+      const html = renderGame(history, {language});
+      assert.match(html, language === "ko" ? /40라운드|문제 40/ : /Round 40|Question 40/);
+    }
+    assert.match(rectRender([], {language}), language === "ko" ? /아직 기록된 항목이 없어요/ : /No records are available yet/);
+    assert.match(gomokuRender([], {language}), language === "ko" ? /돌 배치가 공개되면 라운드 기록/ : /Round history appears when stone placements are revealed/);
+  });
+  test(`${language}: all late-exile perspectives render exactly the observed prefix, including chapter choices`, () => {
+    const flags = [...flagSteps, flagResults, event("match_result", {ranking: four, scores: equalScores(3), survivors: four.slice(0, 3), eliminated: ["P04"]})];
+    const rectangles = [rectSetup, rectQuestion(), event("rect_buzz", {round: 1, question: 1, player: "P01"}),
+      event("rect_attempt", {round: 1, question: 1, player: "P01", count: 17, correct: false}),
+      event("rect_question_end", {round: 1, question: 1, count: 21, winner: null}), rectQuestion(2),
+      event("rect_round_result", {round: 1, question: 2, count: 13, winner: "P02", rank: 1})];
+    const gomoku = [...gomokuSteps, placement, event("gomoku_game_result", {game: 1, round: 1, winner: "P02", reason: "five", counts: {P01: 0, P02: 1}}),
+      event("gomoku_finish", {winner: "P02", eliminated: ["P01"], pieces_awarded: {P01: 0, P02: 5}})];
+    for (const [renderGame, history] of [[flagRender, flags], [rectRender, rectangles], [gomokuRender, gomoku]]) {
+      for (const view of ["public", "P01", "P02", "operator"]) for (let frame = 0; frame <= history.length; frame++) {
+        assert.equal(renderGame(history, {language, view, selected: "P02", frame}),
+          renderGame(history.slice(0, frame), {language, view, selected: "P02", frame}),
+          `${view} at ${frame} must not expose future answers, returnees or section labels`);
+      }
+    }
+  });
   test(`${language}: Flags uses four distinct platforms, retains strategy tabs and hides study images while answering`, () => {
     const study = flagRender(flagSteps, {language, frame: 3});
     assert.match(study, /SINGLE-STUDY/);

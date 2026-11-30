@@ -16,6 +16,13 @@ for (const language of ["ko", "en"]) {
   const outfile = join(directory, `${language}.cjs`);
   await build({stdin: {contents: `import React from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; import {HiddenWordStage, HiddenWordInformation} from './hidden-word.jsx'; import {MatchReplay} from './match-replay.jsx'; export {applyHiddenEvent, hiddenActionText, hiddenEventText, hiddenSecretFor, similarityLabel} from './hidden-word-state.js'; export const render = (state,replay) => renderToStaticMarkup(<><HiddenWordStage state={state} replay={replay}/><HiddenWordInformation state={state} replay={replay}/></>); export const renderMatch = (replay) => renderToStaticMarkup(<MatchReplay replay={replay} transport={null}/>);`, loader: "jsx", resolveDir: dirname(fileURLToPath(import.meta.url))}, outfile, bundle: true, platform: "node", format: "cjs", logLevel: "silent", loader: {".css": "empty", ".woff2": "empty", ".md": "text"}, define: {STATIC_REPLAY_BUILD: "false", "process.env.NODE_ENV": '"production"', "globalThis.location": JSON.stringify({search: language === "en" ? "?lang=en" : ""})}});
   api[language] = require(outfile);
+  // Render option labels for chapter privacy checks; Astryx omits its closed popup in server markup.
+  const chapterBundle = join(directory, `${language}-chapters.cjs`);
+  await build({stdin: {contents: `import React from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; import {MatchReplay} from './match-replay.jsx'; export const renderMatch = replay => renderToStaticMarkup(<MatchReplay replay={replay} transport={null}/>);`, loader: "jsx", resolveDir: dirname(fileURLToPath(import.meta.url))}, outfile: chapterBundle, bundle: true, platform: "node", format: "cjs", logLevel: "silent", loader: {".css": "empty", ".woff2": "empty", ".md": "text"}, define: {STATIC_REPLAY_BUILD: "false", "process.env.NODE_ENV": '"production"', "globalThis.location": JSON.stringify({search: language === "en" ? "?lang=en" : ""})}, plugins: [{name: "chapter-options-probe", setup(builder) {
+    builder.onResolve({filter: /^@astryxdesign\/core\/Selector$/}, () => ({path: "selector", namespace: "chapter-probe"}));
+    builder.onLoad({filter: /.*/, namespace: "chapter-probe"}, () => ({resolveDir: dirname(fileURLToPath(import.meta.url)), loader: "js", contents: `import React from 'react'; export const Selector = ({label, options = [], value}) => React.createElement('select', {'aria-label': label, value, onChange: () => {}}, options.map(option => React.createElement('option', {key: option.value, value: option.value}, option.label)));`}));
+  }}]});
+  api[language].renderChapterMatch = require(chapterBundle).renderMatch;
 }
 
 const players = ["P01", "P02", "P03", "P04", "P05", "P06"];
@@ -50,11 +57,11 @@ function render(events, {view = "operator", selected = "", language = "ko", stat
   });
 }
 
-function renderMatch(events, view, language, selected = "", frame = events.length) {
+function renderMatch(events, view, language, selected = "", frame = events.length, chapterProbe = false) {
   const steps = events.map(({type, data, actor, visible}) => ({events: [{msg_type: type,
     content: JSON.stringify(data), agent_name: actor, visible_to: visible}]}));
   const noOp = () => {};
-  return api[language].renderMatch({id: "hidden-word-demo", frame, mode: "paused",
+  return api[language][chapterProbe ? "renderChapterMatch" : "renderMatch"]({id: "hidden-word-demo", frame, mode: "paused",
     match: {game: "5일차 메인 매치 · 히든 워드", players: events.find(({type}) => type === "word_setup")?.data.order ?? players, steps, seed: 1}, view, selected,
     choosePlayer: noOp, chooseView: noOp, seek: noOp});
 }
@@ -569,4 +576,65 @@ test("actual engine RULES translate on-demand hints independently of the fixed d
   assert.match(summary, /Noun-form validation rejects inflected verbs, adjectives and sentences/);
   assert.doesNotMatch(summary, /Relationship reviews follow verdicts/);
   assert.doesNotMatch(summary, /OpenAI|OPENAI_API_KEY|3,072|private hints per phase|only similarity scores appear|isolated AI|fastText|Word2Vec|Kiwi|NNG|common noun|unregistered words use one attempt|no embedding API calls during play/);
+});
+
+for (const language of ["ko", "en"]) test(`${language}: player history includes a revealed wrong answer without exposing the unrevealed secret`, () => {
+  const verdict = record("word_verdict", {round: 1, setter: "P01", phase: 1, word: null, correct: [],
+    guesses: {P02: ["달빛", "달님"]}, points: {P01: 1}, scores: {...scores, P01: 1}, pieces, end: false});
+  const html = render([...base, verdict], {view: "public", selected: "P02", language});
+  const history = html.slice(html.indexOf('id="hidden-history-panel"'), html.indexOf('id="hidden-scores-panel"'));
+  assert.match(history, /hidden-history-entry/);
+  assert.match(history, /달빛 \/ 달님/);
+  assert.doesNotMatch(history, /보름달|추석|조약돌/);
+  assert.doesNotMatch(history, /class="empty"/);
+  const unrelated = render([...base, verdict], {view: "public", selected: "P03", language});
+  const filtered = unrelated.slice(unrelated.indexOf('id="hidden-history-panel"'), unrelated.indexOf('id="hidden-scores-panel"'));
+  assert.match(filtered, language === "ko" ? /선택한 조건에 맞는 공개 답안이 없습니다/ : /No revealed answers match these filters/);
+});
+
+for (const language of ["ko", "en"]) test(`${language}: section options reveal clue words only after their visible event`, () => {
+  const events = [setup, turn, phase, record("word_clue", {...clue.data, word: "미래힌트누출표식"})];
+  for (const view of ["public", "P01", "P02", "operator"]) for (let frame = 0; frame <= events.length; frame++) {
+    const html = renderMatch(events, view, language, "", frame, true);
+    assert.equal(html, renderMatch(events.slice(0, frame), view, language, "", frame, true), `${view}, frame ${frame}`);
+    if (frame < events.length) assert.doesNotMatch(html, /미래힌트누출표식/);
+    else assert.match(html, /<option[^>]+>[^<]*미래힌트누출표식/);
+  }
+});
+
+for (const language of ["ko", "en"]) test(`${language}: a new round clears the active setter and verdict during secret selection while preserving history and scores`, () => {
+  const verdict = record("word_verdict", {round: 1, setter: "P01", phase: 1, word: "보름달", correct: ["P02"],
+    guesses: {P02: ["보름달"]}, points: {P02: 1}, scores: {...scores, P02: 1}, pieces, end: true});
+  const previous = [...base, verdict];
+  const round = record("word_round", {round: 2, multiplier: 2});
+  const privateChoice = record("word_secret", {round: 2, setter: "P01", word: "새라운드비밀단어"}, "P01", ["P01"]);
+  const nextTurn = record("word_turn", {round: 2, setter: "P01", index: 1});
+  for (const view of ["public", "P01", "P02", "operator"]) {
+    const initial = renderMatch([], view, language);
+    assert.doesNotMatch(initial, /hidden-setter|hidden-verdict|hidden-history-entry/);
+    for (const events of [[...previous, round], [...previous, round, privateChoice]]) {
+      const state = stateFor(events, view, language);
+      for (const key of ["wordTurn", "wordPhase", "wordClue", "wordVerdict", "wordDiscussion"]) assert.equal(state[key], null, key);
+      assert.equal(state.wordVerdicts.length, 1);
+      assert.equal(state.wordHints.length, 1);
+      assert.equal(state.wordClues.length, 1);
+      assert.equal(state.wordScores.P02, 1);
+      const html = render(events, {view, language});
+      const stage = html.slice(0, html.indexOf('class="caption match-info'));
+      assert.match(stage, language === "ko" ? /2 \/ 2라운드/ : /Round 2 of 2/);
+      assert.match(stage, language === "ko" ? /승점 ×2/ : /VP ×2/);
+      assert.match(stage, language === "ko" ? /이번 라운드의 히든 워드를 고르고 있습니다/ : /Players are choosing hidden words for this round/);
+      assert.doesNotMatch(stage.split('<section class="hidden-envelope"')[0], /hidden-setter|hidden-similarities|hidden-verdict|보름달|위성|새라운드비밀단어/);
+      assert.match(html, /hidden-history-entry/);
+      assert.match(html, /보름달/);
+      const full = renderMatch([...events, nextTurn], view, language, "", events.length, true);
+      assert.equal(full, renderMatch(events, view, language, "", events.length, true));
+    }
+    const next = render([...previous, round, privateChoice, nextTurn], {view, language});
+    const stage = next.slice(0, next.indexOf('class="caption match-info'));
+    assert.match(stage, /hidden-setter/);
+    if (view === "P01" || view === "operator") assert.match(stage, /새라운드비밀단어/);
+    else assert.doesNotMatch(stage, /새라운드비밀단어/);
+    assert.doesNotMatch(stage.split('<section class="hidden-envelope"')[0], /보름달|위성/);
+  }
 });

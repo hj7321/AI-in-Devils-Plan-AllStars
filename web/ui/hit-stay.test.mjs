@@ -43,6 +43,7 @@ for (const language of ["ko", "en"]) {
       assert.deepEqual(valuesFor(html, "P01"), [-1]);
       assert.doesNotMatch(html, /PRIVATE-HIT-PLAN/);
       assert.match(html, language === "ko" ? /HIT, STAY 결과와 기록/ : /HIT, STAY results and records/);
+      assert.match(html, /<div id="hit-records-panel"[^>]*role="tabpanel"[^>]*tabindex="0"/);
     }
     assert.deepEqual(valuesFor(render("P01"), "P01"), [7, 6, -1]);
     assert.match(render("P01"), /PRIVATE-HIT-PLAN/);
@@ -145,11 +146,24 @@ test("snapshot reducers clone input arrays and private-hand event text never inc
   assert.deepEqual(public_cards.P02, [1]);
   for (const language of ["ko", "en"]) assert.doesNotMatch(api[language].hitEventText("hit_hand", {player: "P01", cards: [7, 6, -1]}), /7|6|-1/);
 });
-test("large public HIT hands wrap within their fixed seat instead of dropping cards", () => {
-  const state = stateAt(opening);
-  state.hitPublicCards.P01 = Array.from({length: 24}, (_, index) => index % 7 + 1);
-  state.hitGame.hand_counts.P01 = 26;
-  const html = api.en.render(state, players);
-  assert.equal(valuesFor(html, "P01").length, 24);
-  assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+test("a full four-player hand leaves the limit and viewpoint label visible without dropping cards", () => {
+  const four = players.slice(0, 4);
+  for (const player of ["P01", "P03"]) {
+    const state = stateAt(opening);
+    state.hitGame.seats = four;
+    state.hitGame.players = four;
+    state.hitPublicCards[player] = Array.from({length: 24}, (_, index) => index % 7 + 1);
+    state.hitGame.hand_counts[player] = 26;
+    const html = api.en.render(state, four);
+    assert.equal(valuesFor(html, player).length, 24);
+    const sceneHeight = Number(html.match(/viewBox="0 0 700 (\d+)"/)[1]);
+    const labelY = Number(html.match(/<text x="350" y="(\d+)" class="hit-view-label"/)[1]);
+    const panels = [...html.matchAll(/class="hit-seat-panel" x="[^"]+" y="(\d+)" width="170" height="(\d+)"/g)];
+    const tableOffset = Number(html.match(/<g transform="translate\(0 (\d+)\)"/)?.[1] ?? 0);
+    assert.equal(panels.length, 4);
+    assert.ok(Number(panels[0][1]) + Number(panels[0][2]) < 180 + tableOffset);
+    for (const [, y, height] of panels) assert.ok(Number(y) + Number(height) + 12 < labelY);
+    assert.ok(labelY < sceneHeight);
+    assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+  }
 });

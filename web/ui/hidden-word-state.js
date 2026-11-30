@@ -49,6 +49,7 @@ export function applyHiddenEvent(state, type, data, event = {}) {
     case "word_round":
       state.wordRound = {...data};
       state.rounds = data.round;
+      state.wordTurn = state.wordPhase = state.wordClue = state.wordVerdict = state.wordDiscussion = null;
       break;
     case "word_dealer": state.wordDealer = {...data}; break;
     case "word_discussion": state.wordDiscussion = {...data, turn: 0}; break;

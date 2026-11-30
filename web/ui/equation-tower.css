@@ -18,6 +18,7 @@
 .tower-scene-status { margin: 0; padding: 9px 12px; border-top: 2px solid #424b58; color: #e7d5b3; font-size: 12px; overflow-wrap: anywhere; }
 .tower-stage, .tower-information { min-width: 0; overflow-wrap: anywhere; }
 .tower-information.caption { display: block; }
+.tower-information [role="tablist"] { max-width: 100%; overflow-x: auto; margin-bottom: 12px; }
 .tower-stage h2 { margin-top: 0; }
 .tower-stage h3, .tower-information h3 { margin: 10px 0 7px; font-size: 13px; }
 .tower-phase { color: #f3d598; font-weight: 700; }

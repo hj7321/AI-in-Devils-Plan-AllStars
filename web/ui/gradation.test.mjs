@@ -60,6 +60,7 @@ for (const language of ["ko", "en"]) {
     assert.doesNotMatch(render("P02"), /PRIVATE-GRAD-PLAN/);
     assert.match(render("public", steps.length), /data-offer-value="9"/);
     assert.match(html, language === "ko" ? /그라데이션 대결과 기록/ : /Gradation matches and records/);
+    assert.match(html, /<div id="grad-records-panel"[^>]*role="tabpanel"[^>]*tabindex="0"/);
   });
 }
 
@@ -149,11 +150,14 @@ for (const language of ["ko", "en"]) {
     assert.doesNotMatch(html, /data-waiting=/);
     assert.match(html, language === "ko" ? /2인 단판 · 시뮬레이터 변형/ : /Two-player single-match adaptation/);
     const final = stateAt(initial, language);
+    const nextMatch = language === "ko" ? /대결 승자와 다음 대결/ : /faces the match winner next/;
+    assert.match(api[language].render(final, players), nextMatch);
     final.result = {ranking: ["P01", "P02", "P03"], ranking_groups: [["P01"], ["P02", "P03"]], finalists: ["P01"], eliminated: ["P02", "P03"], pieces: {P01: 4, P02: 5, P03: 6}};
     const done = api[language].render(final, players);
     assert.match(done, /<th scope="row">2<\/th><td>P02<\/td>/);
     assert.match(done, /<th scope="row">2<\/th><td>P03<\/td>/);
     assert.match(done, language === "ko" ? /결승 진출/ : /Finalist/);
+    assert.doesNotMatch(done, nextMatch);
   });
 }
 test("remaining color counts decrement on offers exactly once and inputs stay immutable", () => {

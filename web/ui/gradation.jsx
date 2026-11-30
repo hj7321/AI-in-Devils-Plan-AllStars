@@ -202,7 +202,7 @@ export function GradationStage({state, players}) {
       {result ? <div className="match-table-wrap"><table className="match-table"><caption>{tr("최종 순위", "Final standings")}</caption><thead><tr>{tr(["순위", "참가자", "결과", "피스"], ["Rank", "Player", "Result", "Pieces"]).map((header) => <th scope="col" key={header}>{header}</th>)}</tr></thead><tbody>{(result.ranking ?? []).map((player, index) => <tr key={player}><th scope="row">{finalRank(player, index)}</th><td>{player}</td><td>{result.finalists?.includes(player) || result.survivors?.includes(player) ? tr("결승 진출", "Finalist") : tr("탈락", "Eliminated")}</td><td>{result.pieces?.[player] ?? "–"}</td></tr>)}</tbody></table></div> :
         <Table caption={tr("참가자 현황", "Player status")} headers={tr(["참가자", "현재 승점", "대결 연승", "상태"], ["Player", "Current points", "Match streak", "Status"])} rows={roster.map((player) => [player, match?.scores?.[player] ?? "–", state.gradHolder === player ? state.gradStreak : 0, match?.waiting === player ? tr("대기", "Waiting") : match?.round ? match.leader === player ? tr("다음 선공", "Leads next") : tr("후공", "Follower") : state.gradReady?.includes(player) ? tr("배치 준비 완료", "Layout ready") : tr("배치 중", "Preparing layout")])} />}
       {state.gradHolder && !game.duel && <p className="grad-streak">{tr(`${state.gradHolder} · 대결 ${state.gradStreak}연승 / 목표 ${game.goal}연승`, `${state.gradHolder} · ${state.gradStreak} consecutive match win${state.gradStreak === 1 ? "" : "s"} / ${game.goal} needed`)}</p>}
-      {match?.waiting && <p>{tr(`대기 참가자 ${match.waiting} · 대결 승자와 다음 대결`, `Waiting player ${match.waiting} faces the match winner next`)}</p>}
+      {!result && match?.waiting && <p>{tr(`대기 참가자 ${match.waiting} · 대결 승자와 다음 대결`, `Waiting player ${match.waiting} faces the match winner next`)}</p>}
       {state.gradReveal && <p className="grad-last-reveal">{gradEventText("grad_reveal", state.gradReveal)}</p>}
       {state.gradEnd?.tied && <p className="grad-tie">{tr("총점 동률은 승리·연승에 더하지 않습니다. 같은 대진이 새 숫자로 재대결합니다.", "A tied match adds no win or streak. The same players submit new layouts and replay.")}</p>}
       <p className="muted">{tr("숫자는 둘 다 제출한 뒤 공개 · 상대의 원래 좌우 위치는 끝까지 비공개 · 대화 없음", "Reveal numbers only after both submit · Opponent positions stay private · No discussion")}</p>
@@ -221,7 +221,7 @@ export function GradationInformation({state, replay}) {
       <Tab id="grad-matches" value="matches" label={tr("대결·라운드 점수", "Matches and round scores")} panelId="grad-records-panel" />
       <Tab id="grad-offers" value="offers" label={tr("제출·공개 기록", "Offers and reveals")} panelId="grad-records-panel" />
     </TabList>
-    <div id="grad-records-panel" role="tabpanel" aria-labelledby={`grad-${tab}`}>
+    <div id="grad-records-panel" className="match-info-scroll" role="tabpanel" aria-labelledby={`grad-${tab}`} tabIndex={0}>
       {tab === "matches" ? numbers.length ? numbers.map((number) => {
         const result = matches.find((match) => match.match === number);
         const scored = rounds.filter((round) => round.match === number);

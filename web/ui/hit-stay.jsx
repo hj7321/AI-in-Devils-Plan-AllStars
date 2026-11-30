@@ -162,13 +162,21 @@ export function HitStayScene({state, players, selected, onChoose}) {
   const game = state.hitGame;
   const roster = game?.seats ?? players ?? game?.players ?? [];
   const positions = seatPositions[roster.length] ?? seatPositions[5];
+  const seats = roster.map((player, seat) => {
+    const [x, y] = positions[seat] ?? [350, 365];
+    const cards = handFor(state, player);
+    return {player, seat, x, y, cards, height: Math.max(99, 64 + Math.ceil(cards.length / 8) * 25)};
+  });
+  const tableOffset = Math.max(0, (seats[0]?.height ?? 99) - 99);
+  const sceneHeight = Math.max(540 + tableOffset, ...seats.map(({seat, y, height}) => y + (seat ? tableOffset : 0) + height + 36));
   const perspective = state.hitPerspective ?? "public";
   return <section className="hit-arena pixel-frame" aria-label={tr("HIT, STAY 게임홀", "HIT, STAY game hall")}>
-    <svg viewBox="0 0 700 540" role="img" aria-label={tr("숫자 카드·공개 베팅·개인 손패 관전 테이블", "Number-card table with public betting and viewpoint-specific hands")}>
-      <rect width="700" height="540" fill="#101b28" />
-      <path d="M10 10H690V530H10Z" stroke="#425063" strokeWidth="6" fill="none" />
+    <svg viewBox={`0 0 700 ${sceneHeight}`} role="img" aria-label={tr("숫자 카드·공개 베팅·개인 손패 관전 테이블", "Number-card table with public betting and viewpoint-specific hands")}>
+      <rect width="700" height={sceneHeight} fill="#101b28" />
+      <path d={`M10 10H690V${sceneHeight - 10}H10Z`} stroke="#425063" strokeWidth="6" fill="none" />
       {[[28, "#b3626c"], [230, "#4a987a"], [438, "#557eae"]].map(([x, color]) => <g key={x}><path d={`M${x} 30h180M${x} 35h180`} stroke={color} strokeWidth="4" /><path d={`M${x + 10} 42v58m25 -58v58m25 -58v58m25 -58v58m25 -58v58m25 -58v58`} stroke="#28384c" strokeWidth="5" /></g>)}
       <text x="350" y="30" className="hit-room-title">HIT, STAY</text>
+      <g transform={tableOffset ? `translate(0 ${tableOffset})` : undefined}>
       <ellipse cx="350" cy="281" rx="303" ry="163" fill="#412f35" stroke="#977b58" strokeWidth="8" />
       <ellipse cx="350" cy="270" rx="286" ry="146" fill="#183b3b" stroke="#50736b" strokeWidth="4" />
       <path d="M118 316Q350 427 582 316" fill="none" stroke="#718e6f" strokeWidth="2" strokeDasharray="6 5" />
@@ -186,10 +194,9 @@ export function HitStayScene({state, players, selected, onChoose}) {
       </g>
       <text x="350" y="328" className="hit-round-label">{game?.round ? roundText(game) : tr("개막 대화", "OPENING DISCUSSION")}</text>
       <text x="350" y="344" className="hit-ante-label">{tr("기본 베팅", "ANTE")} {game?.ante ?? "–"}</text>
-      {roster.map((player, seat) => {
-        const [x, y] = positions[seat] ?? [350, 365];
-        const cards = handFor(state, player);
-        const height = Math.max(99, 64 + Math.ceil(cards.length / 8) * 25);
+      </g>
+      {seats.map(({player, seat, x, y: baseY, cards, height}) => {
+        const y = baseY + (seat ? tableOffset : 0);
         const folded = game?.folded?.includes(player);
         const inactive = state.hitPrison?.includes(player) || state.hitEliminated?.includes(player) || (game?.round && !game.players.includes(player));
         const acting = state.hitTurn?.player === player;
@@ -207,7 +214,7 @@ export function HitStayScene({state, players, selected, onChoose}) {
           <text x={x} y={y + height - 8} className="hit-player-status">{status}</text>
         </g>;
       })}
-      <text x="350" y="522" className="hit-view-label">{perspective === "operator" ? tr("운영자 시점 · 개인 카드 포함", "OPERATOR VIEW · PRIVATE CARDS INCLUDED") : perspective === "public" ? tr("공개 시점 · 비공개 카드 2장은 뒷면", "PUBLIC VIEW · TWO PRIVATE CARDS STAY FACE DOWN") : tr(`${perspective} 시점 · 내 카드만 전체 공개`, `${perspective} VIEW · ONLY YOUR HAND IS FULLY VISIBLE`)}</text>
+      <text x="350" y={sceneHeight - 18} className="hit-view-label">{perspective === "operator" ? tr("운영자 시점 · 개인 카드 포함", "OPERATOR VIEW · PRIVATE CARDS INCLUDED") : perspective === "public" ? tr("공개 시점 · 비공개 카드 2장은 뒷면", "PUBLIC VIEW · TWO PRIVATE CARDS STAY FACE DOWN") : tr(`${perspective} 시점 · 내 카드만 전체 공개`, `${perspective} VIEW · ONLY YOUR HAND IS FULLY VISIBLE`)}</text>
     </svg>
     <p className="hit-scene-status" role="status">{phaseText(state)}</p>
   </section>;
@@ -248,7 +255,7 @@ export function HitStayInformation({state, replay}) {
       <Tab id="hit-rounds" value="rounds" label={tr("라운드 정산", "Round results")} panelId="hit-records-panel" />
       <Tab id="hit-bets" value="bets" label={tr("베팅·카드 기록", "Bets and cards")} panelId="hit-records-panel" />
     </TabList>
-    <div id="hit-records-panel" role="tabpanel" aria-labelledby={`hit-${tab}`}>
+    <div id="hit-records-panel" className="match-info-scroll" role="tabpanel" aria-labelledby={`hit-${tab}`} tabIndex={0}>
       {tab === "rounds" ? results.length ? results.map((result, index) => <section className="hit-round-result" key={`${result.step}-${index}`}><h3><button type="button" onClick={() => replay.seek(result.step)}>{roundText(result)} · {result.winners.join(" · ")}</button></h3>
         <p>{showdownReason(result.reason)} · {tr("팟", "Pot")} {result.pot}</p>
         <Table caption={tr("공개된 손패 비교", "Revealed hands")} headers={tr(["참가자", "합계", "장수", "수령 칩"], ["Player", "Sum", "Cards", "Payout"])} rows={Object.keys(result.chips).map((player) => [player, result.folded.includes(player) ? tr("포기", "Folded") : result.sums[player] ?? "–", result.folded.includes(player) ? "–" : result.counts[player] ?? "–", result.payouts[player] ?? 0])} />

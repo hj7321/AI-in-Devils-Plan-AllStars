@@ -101,14 +101,15 @@ function CurrentVerdict({state}) {
 
 export function HiddenWordStage({state, replay}) {
   const {wordSetup: setup, wordTurn: turn, wordPhase: phase} = state;
+  const round = turn?.round ?? state.wordRound?.round;
   const clues = state.wordClues?.filter((item) => sameTurn(item, turn)) ?? [];
   const result = state.wordFinal ?? state.result;
   const secret = hiddenSecretFor(state, replay);
   const scorer = hiddenScorerLabel(setup);
   const normalized = normalizedHiddenScores(setup);
   return <div className="hidden-word-stage">
-    <div className="hidden-heading"><h2>{result ? tr("최종 결과", "Final results") : turn ? tr(`${turn.round} / ${setup?.rounds ?? 2}라운드`, `Round ${turn.round} of ${setup?.rounds ?? 2}`) : tr("히든 워드", "Hidden Word")}</h2>
-      {turn && !result && <span>{tr(`승점 ×${turn.round === 2 ? 2 : 1}`, `VP ×${turn.round === 2 ? 2 : 1}`)}</span>}</div>
+    <div className="hidden-heading"><h2>{result ? tr("최종 결과", "Final results") : round ? tr(`${round} / ${setup?.rounds ?? 2}라운드`, `Round ${round} of ${setup?.rounds ?? 2}`) : tr("히든 워드", "Hidden Word")}</h2>
+      {round && !result && <span>{tr(`승점 ×${round === 2 ? 2 : 1}`, `VP ×${round === 2 ? 2 : 1}`)}</span>}</div>
     {scorer && <p className="hidden-score-method"><strong>{scorer}</strong> · {standardDictionaryScorer(setup) && <>{tr("최근접 기준: 표준국어대사전 명사", "Nearest-word reference: Standard Korean Language Dictionary nouns")} · </>}{normalized ? tr("보정 유사도 · 0–99.9점", "Normalized similarity · 0–99.9 points") : tr("코사인 유사도 × 100 · −100~100%", "Cosine similarity × 100 · −100–100%")}</p>}
     {setup?.display_projection === "raw_cosine_v1" && <p className="hidden-score-method">{tr("기존 기록은 판정을 유지하고 점수 표시만 보정합니다.", "Existing verdicts are retained; only score display is normalized.")}</p>}
     {result ? <Scoreboard state={state} replay={replay} /> : <>
@@ -131,7 +132,7 @@ export function HiddenWordStage({state, replay}) {
         <PendingGuesses state={state} replay={replay} />
         <CurrentVerdict state={state} />
       </> : <div className="hidden-opening"><div className="hidden-envelope-art" aria-hidden="true"><span>?</span></div>
-        <p>{tr("나의 단어는 숨기고, 유사도와 공개 힌트로 상대의 단어를 추리합니다.", "Hide your word and use similarities and public clues to deduce your opponents’ words.")}</p>
+        <p>{state.wordRound ? tr("이번 라운드의 히든 워드를 고르고 있습니다.", "Players are choosing hidden words for this round.") : tr("나의 단어는 숨기고, 유사도와 공개 힌트로 상대의 단어를 추리합니다.", "Hide your word and use similarities and public clues to deduce your opponents’ words.")}</p>
         <p>{tr("두 라운드 동안 모두 한 번씩 출제자가 됩니다. 2라운드는 모든 승점이 두 배입니다.", "Everyone sets one word per round. All Victory Points are doubled in Round 2.")}</p></div>}
       <Envelope state={state} replay={replay} />
       {setup && <Scoreboard state={state} replay={replay} />}
@@ -143,7 +144,7 @@ export function HiddenWordInformation({state, replay}) {
   const [tab, setTab] = useState("history");
   const [round, setRound] = useState("");
   const {selected, choosePlayer, seek, match: {players}} = replay;
-  const history = state.wordVerdicts?.filter((entry) => (!round || entry.round === Number(round)) && (!selected || entry.setter === selected || entry.correct?.includes(selected))) ?? [];
+  const history = state.wordVerdicts?.filter((entry) => (!round || entry.round === Number(round)) && (!selected || entry.setter === selected || entry.correct?.includes(selected) || Object.hasOwn(entry.guesses ?? {}, selected))) ?? [];
   return <aside className="caption match-info hidden-word-info" aria-label={tr("히든 워드 결과와 기록", "Hidden Word results and history")}>
     <TabList role="tablist" aria-label={tr("히든 워드 기록 종류", "Hidden Word record tabs")} size="sm" value={tab} onChange={setTab} hasDivider>
       <Tab id="hidden-history" value="history" label={tr("출제 기록", "Word history")} panelId="hidden-history-panel" />
@@ -156,7 +157,7 @@ export function HiddenWordInformation({state, replay}) {
         options={[{value: "", label: tr("전체 라운드", "All rounds")}, ...[1, 2].map((value) => ({value: String(value), label: hiddenRoundLabel(value)}))]} />
     </div>
     <div id="hidden-history-panel" className="match-info-scroll" role="tabpanel" aria-labelledby="hidden-history" hidden={tab !== "history"} tabIndex={0}>
-      {!history.length ? <p className="empty">{tr("아직 발표된 답안이 없습니다.", "No answers have been announced yet.")}</p> : history.map((verdict) => <section className="hidden-history-entry" key={verdict.step}>
+      {!history.length ? <p className="empty">{state.wordVerdicts?.length ? tr("선택한 조건에 맞는 공개 답안이 없습니다.", "No revealed answers match these filters.") : tr("아직 발표된 답안이 없습니다.", "No answers have been announced yet.")}</p> : history.map((verdict) => <section className="hidden-history-entry" key={verdict.step}>
         <h3><button className="result-link" type="button" onClick={() => seek(verdict.step)}>{hiddenRoundLabel(verdict.round)} · {verdict.setter} · {tr(`${verdict.phase}차`, `Phase ${verdict.phase}`)}</button></h3>
         <p>{hiddenEventText("word_verdict", verdict)}</p>
         {verdict.guesses && <Table caption={tr("공개된 답안", "Revealed answers")}
