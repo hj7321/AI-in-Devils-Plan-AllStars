@@ -2,7 +2,10 @@
 
 from collections.abc import Callable
 from contextlib import ExitStack
-import fcntl
+try:
+    import fcntl
+except ImportError:
+    fcntl = None  # Windows does not provide fcntl
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -143,10 +146,11 @@ class MatchLog:
                 self._stream = opening.enter_context(path.open("r+b" if self.resume else "x+b"))
             except FileExistsError as error:
                 raise ResumeError("이미 플레이 기록이 있습니다. 새 출력 경로를 지정하거나 --resume을 사용하세요.") from error
-            try:
-                fcntl.flock(self._stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError as error:
-                raise ResumeError(f"{path}: 이미 실행 중인 매치 기록입니다.") from error
+            if fcntl is not None:
+                try:
+                    fcntl.flock(self._stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError as error:
+                    raise ResumeError(f"{path}: 이미 실행 중인 매치 기록입니다.") from error
             if self.resume:
                 self._read_events()
             self.journal = DecisionJournal(journal_path, self._stack, resuming=self.resume,

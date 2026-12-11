@@ -6,3 +6,23 @@ __pycache__/
 runs/
 web/ui/node_modules/
 web/ui/dist/
+
+docs/TECH_FAQ.md
+
+# 개인 커스텀 로스터 및 시드 데이터 (실명 포함)
+games/roster.json
+raw_data/
+
+# 개인 로컬 플레이 기록 (실명·요약·리플레이 로그 포함)
+# → 전체를 비우려면 아래 1줄만, 원본 샘플만 남기려면 예외(!) 줄을 함께 사용하세요.
+play_results/matches/*
+!play_results/matches/.gitkeep
+# !play_results/matches/all-luna-16/
+
+# Windows / 에디터 / 로그 부산물
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.pyc
+*.log

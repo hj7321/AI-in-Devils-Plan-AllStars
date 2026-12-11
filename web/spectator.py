@@ -1,4 +1,4 @@
-"""Serve a local, read-only spectator view of recorded and ongoing matches."""
+"""Serve a local, read-only spectator view of recorded and ongoing matches, plus a local roster picker."""
 
 import argparse
 from collections import Counter
@@ -11,7 +11,7 @@ from random import Random
 import subprocess
 import sys
 from threading import Lock
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from games.either_or.lay_the_grass.board import PARK_ROWS
 from games.exile_match.roster import (
@@ -26,7 +26,10 @@ from games.match import (
 
 
 UI = Path(__file__).with_name("ui")
-PLAY_RESULTS = UI.parent.parent / "play_results"
+ROSTER_HTML = Path(__file__).with_name("roster.html")
+PROJECT_ROOT = UI.parent.parent
+PLAY_RESULTS = PROJECT_ROOT / "play_results"
+ROSTER_JSON = PROJECT_ROOT / "games" / "roster.json"
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.css": ("dist/app.css", "text/css; charset=utf-8"),
@@ -46,6 +49,485 @@ EXILE_GAMES = (FIRST_EXILE, SECOND_EXILE, THIRD_EXILE, FOURTH_EXILE, FIFTH_EXILE
                SIXTH_EXILE, SEVENTH_EXILE, EIGHTH_EXILE)
 
 
+def _current_roster_name_map() -> dict[str, str]:
+    name_map: dict[str, str] = {}
+    if ROSTER_JSON.is_file():
+        try:
+            data = json.loads(ROSTER_JSON.read_text(encoding="utf-8"))
+            players = data.get("players", {})
+            lineup = [pid for pid in data.get("default_lineup", []) if pid in players][:16]
+            for idx, pid in enumerate(lineup, start=1):
+                display = players[pid].get("display_name") or pid
+                name_map[f"P{idx:02d}"] = display
+        except (OSError, ValueError):
+            return {}
+    return name_map
+
+
+def _load_match_name_map(run_id: str = "") -> dict[str, str]:
+    if run_id:
+        log = find_matches(PLAY_RESULTS).get(run_id)
+        if log is not None:
+            snap = log.parent / "roster_names.json"
+            if snap.is_file():
+                try:
+                    data = json.loads(snap.read_text(encoding="utf-8"))
+                    if isinstance(data, dict) and data:
+                        return {str(k): str(v) for k, v in data.items()}
+                except (OSError, ValueError):
+                    pass
+            current = _current_roster_name_map()
+            if current:
+                try:
+                    snap.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                except OSError:
+                    pass
+            return current
+    return _current_roster_name_map()
+
+
+def get_match_summary(run_id: str, *, refresh: bool = False) -> dict:
+    log = find_matches(PLAY_RESULTS).get(run_id)
+    if log is None:
+        raise FileNotFoundError(run_id)
+    summary_file = log.parent / "summary.md"
+    if summary_file.is_file() and not refresh:
+        return {"markdown": summary_file.read_text(encoding="utf-8"), "cached": True}
+
+    scripts_dir = str(PROJECT_ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import summarize_match
+
+    summarize_match.load_dotenv(PROJECT_ROOT / ".env")
+    info = summarize_match.parse_match(log)
+    ai_summary = summarize_match.call_gemini_summary(info, summarize_match.DEFAULT_GEMINI_MODEL)
+    report = summarize_match.build_report(log, info, ai_summary)
+    try:
+        summary_file.write_text(report, encoding="utf-8")
+    except OSError:
+        pass
+    return {"markdown": report, "cached": False}
+
+def _load_match_title(run_id: str = "") -> str:
+    if not run_id:
+        return ""
+    log = find_matches(PLAY_RESULTS).get(run_id)
+    if log is None:
+        return ""
+    meta = log.parent / "match_meta.json"
+    if meta.is_file():
+        try:
+            data = json.loads(meta.read_text(encoding="utf-8"))
+            title = str(data.get("title") or "").strip()
+            if title:
+                return title
+        except (OSError, ValueError):
+            pass
+    try:
+        from datetime import datetime
+        stat = log.stat()
+        ts = getattr(stat, "st_birthtime", stat.st_mtime)
+        return datetime.fromtimestamp(ts).strftime("%m/%d %H:%M 매치")
+    except OSError:
+        return run_id
+
+def build_roster_names_js(run_id: str = "") -> bytes:
+    """Serve a lightweight DOM text replacer that displays real roster names instead of P01~P16."""
+    name_map = _load_match_name_map(run_id)
+    match_title = _load_match_title(run_id)
+
+    script = rf"""(function() {{
+  const NAME_MAP = {json.dumps(name_map, ensure_ascii=False)};
+  let CURRENT_TITLE = {json.dumps(match_title, ensure_ascii=False)};
+  if (!Object.keys(NAME_MAP).length) return;
+  const PATTERN = /\bP(0[1-9]|1[0-6])\b/g;
+
+  function replaceTextNode(node) {{
+    const raw = node.nodeValue;
+    if (!raw || !PATTERN.test(raw)) return;
+    PATTERN.lastIndex = 0;
+    const next = raw.replace(PATTERN, (m) => NAME_MAP[m] || m);
+    if (next !== raw) node.nodeValue = next;
+  }}
+
+  function walk(root) {{
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) {{
+      replaceTextNode(root);
+      return;
+    }}
+    if (root.nodeType !== Node.ELEMENT_NODE) return;
+    const tag = root.tagName;
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "INPUT") return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let curr;
+    while ((curr = walker.nextNode())) replaceTextNode(curr);
+  }}
+
+  const observer = new MutationObserver((mutations) => {{
+    for (const m of mutations) {{
+      if (m.type === "characterData") replaceTextNode(m.target);
+      else for (const added of m.addedNodes) walk(added);
+    }}
+  }});
+
+  function start() {{
+    walk(document.body);
+    observer.observe(document.body, {{ childList: true, subtree: true, characterData: true }});
+  }}
+
+  function renderMarkdown(md) {{
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const inline = (s) => esc(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code style=\"background:#0b0d13;padding:1px 5px;border-radius:4px;font-size:12px\">$1</code>")
+      .replace(/_\((.+?)\)_/g, "<em style=\"color:#98a2b3\">($1)</em>");
+    const lines = md.split(/\r?\n/);
+    let html = "";
+    let inUl = false;
+    let inTable = false;
+    for (let i = 0; i < lines.length; i++) {{
+      const line = lines[i].trim();
+      if (!line) {{
+        if (inUl) {{ html += "</ul>"; inUl = false; }}
+        if (inTable) {{ html += "</tbody></table>"; inTable = false; }}
+        continue;
+      }}
+      if (line.startsWith("|") && line.endsWith("|")) {{
+        if (inUl) {{ html += "</ul>"; inUl = false; }}
+        const cells = line.slice(1, -1).split("|").map(c => c.trim());
+        if (cells.every(c => /^-+:?$/.test(c))) continue;
+        if (!inTable) {{
+          html += "<table style=\"width:100%;border-collapse:collapse;margin:10px 0;font-size:13px\"><thead><tr>" +
+            cells.map(c => `<th style="text-align:left;padding:6px 8px;border-bottom:1px solid #2c3347;color:#f4d29b">${{inline(c)}}</th>`).join("") +
+            "</tr></thead><tbody>";
+          inTable = true;
+        }} else {{
+          html += "<tr>" + cells.map(c => `<td style="padding:6px 8px;border-bottom:1px solid #1f2535">${{inline(c)}}</td>`).join("") + "</tr>";
+        }}
+        continue;
+      }}
+      if (inTable) {{ html += "</tbody></table>"; inTable = false; }}
+      if (line.startsWith("### ")) {{
+        if (inUl) {{ html += "</ul>"; inUl = false; }}
+        html += `<h3 style="margin:14px 0 6px;font-size:15px;color:#f4d29b">${{inline(line.slice(4))}}</h3>`;
+      }} else if (line.startsWith("## ")) {{
+        if (inUl) {{ html += "</ul>"; inUl = false; }}
+        html += `<h2 style="margin:18px 0 8px;font-size:16px;color:#eef1f7;border-bottom:1px solid #2c3347;padding-bottom:4px">${{inline(line.slice(3))}}</h2>`;
+      }} else if (line.startsWith("# ")) {{
+        if (inUl) {{ html += "</ul>"; inUl = false; }}
+        html += `<h1 style="margin:0 0 12px;font-size:19px;color:#f4d29b">${{inline(line.slice(2))}}</h1>`;
+      }} else if (line.startsWith("- ")) {{
+        if (!inUl) {{ html += "<ul style=\"margin:6px 0 10px;padding-left:20px;line-height:1.6\">"; inUl = true; }}
+        html += `<li style="margin:4px 0">${{inline(line.slice(2))}}</li>`;
+      }} else {{
+        if (inUl) {{ html += "</ul>"; inUl = false; }}
+        html += `<p style="margin:6px 0;line-height:1.65">${{inline(line)}}</p>`;
+      }}
+    }}
+    if (inUl) html += "</ul>";
+    if (inTable) html += "</tbody></table>";
+    return html;
+  }}
+
+  function mountSummaryUI() {{
+    const runId = new URLSearchParams(window.location.search).get("run");
+    if (!runId || document.getElementById("dp-summary-btn")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "dp-summary-btn";
+    btn.type = "button";
+    btn.textContent = "✨ 경기 요약";
+    Object.assign(btn.style, {{
+      padding: "5px 11px",
+      borderRadius: "6px",
+      border: "1px solid #f4d29b",
+      background: "rgba(244, 210, 155, 0.14)",
+      color: "#f4d29b",
+      fontSize: "12px",
+      fontWeight: "700",
+      cursor: "pointer",
+      whiteSpace: "nowrap",
+    }});
+
+    const modal = document.createElement("dialog");
+    modal.id = "dp-summary-modal";
+    Object.assign(modal.style, {{
+      width: "min(760px, 92vw)",
+      maxHeight: "82vh",
+      background: "#141821",
+      color: "#eef1f7",
+      border: "1px solid #3a4258",
+      borderRadius: "12px",
+      padding: "0",
+      boxShadow: "0 20px 60px rgba(0,0,0,0.65)",
+    }});
+    modal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #2c3347;background:#171b24;position:sticky;top:0">
+        <strong style="font-size:15px;color:#f4d29b">✨ 경기 요약 · 소요시간 &amp; 하이라이트</strong>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="dp-summary-refresh" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #3a4258;background:#1d2230;color:#d0d7e6;font-size:12px;cursor:pointer">다시 요약</button>
+          <button id="dp-summary-close" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #3a4258;background:#1d2230;color:#eef1f7;font-size:13px;cursor:pointer">✕</button>
+        </div>
+      </div>
+      <div id="dp-summary-body" style="padding:18px 20px;overflow-y:auto;max-height:calc(82vh - 56px);font-size:14px"></div>
+    `;
+    document.body.appendChild(modal);
+
+    const bodyEl = modal.querySelector("#dp-summary-body");
+    const refreshBtn = modal.querySelector("#dp-summary-refresh");
+    modal.querySelector("#dp-summary-close").onclick = () => modal.close();
+    modal.addEventListener("click", (e) => {{ if (e.target === modal) modal.close(); }});
+
+    async function loadSummary(forceRefresh = false) {{
+      bodyEl.innerHTML = "<p style=\"color:#98a2b3\">경기 로그를 분석하고 요약하는 중입니다... (첫 생성 시 5~10초 정도 걸릴 수 있습니다)</p>";
+      refreshBtn.disabled = true;
+      try {{
+        const q = `/api/summary?run=${{encodeURIComponent(runId)}}${{forceRefresh ? "&refresh=1" : ""}}`;
+        const res = await fetch(q);
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        bodyEl.innerHTML = renderMarkdown(data.markdown || "요약 내용이 없습니다.");
+      }} catch (err) {{
+        bodyEl.innerHTML = `<p style="color:#f87171">요약 불러오기 실패: ${{err.message}}</p>`;
+      }} finally {{
+        refreshBtn.disabled = false;
+      }}
+    }}
+
+    btn.onclick = () => {{ modal.showModal(); loadSummary(false); }};
+    refreshBtn.onclick = () => loadSummary(true);
+
+    const tryAttach = () => {{
+      const mastLinks = document.querySelector(".mast-links");
+      if (mastLinks) {{
+        mastLinks.prepend(btn);
+        return true;
+      }}
+      return false;
+    }};
+    if (!tryAttach()) {{
+      const obs = new MutationObserver(() => {{ if (tryAttach()) obs.disconnect(); }});
+      obs.observe(document.body, {{ childList: true, subtree: true }});
+    }}
+  }}
+
+  function mountTitleEditor() {{
+    const runId = new URLSearchParams(window.location.search).get("run");
+    if (!runId || !CURRENT_TITLE) return;
+    const DEFAULT_TITLES = new Set([
+      "플래그십 모델들이 겨룹니다.",
+      "빠르고 가벼운 모델이 겨룹니다.",
+      "다양한 종류의 모델이 겨룹니다.",
+      "스크립트 실행",
+      "Flagship models compete.",
+      "Fast, lightweight models compete.",
+      "Different models compete.",
+      "Scripted run",
+    ]);
+
+    const cancelModal = document.createElement("dialog");
+    cancelModal.id = "dp-title-cancel-modal";
+    Object.assign(cancelModal.style, {{
+      width: "min(340px, 90vw)",
+      background: "#141821",
+      color: "#eef1f7",
+      border: "1px solid #3a4258",
+      borderRadius: "12px",
+      padding: "20px",
+      boxShadow: "0 20px 60px rgba(0,0,0,0.7)",
+      textAlign: "center",
+    }});
+    cancelModal.innerHTML = `
+      <p style="margin:0 0 18px;font-size:15px;font-weight:600;line-height:1.5">제목 수정을 취소하겠습니까?</p>
+      <div style="display:flex;justify-content:center;gap:10px">
+        <button id="dp-cancel-yes" type="button" style="padding:7px 20px;border-radius:6px;border:1px solid #f4d29b;background:#f4d29b;color:#14171f;font-size:13px;font-weight:700;cursor:pointer">예</button>
+        <button id="dp-cancel-no" type="button" style="padding:7px 20px;border-radius:6px;border:1px solid #3a4258;background:#1d2230;color:#eef1f7;font-size:13px;font-weight:600;cursor:pointer">아니오</button>
+      </div>
+    `;
+    document.body.appendChild(cancelModal);
+
+    const tryPatch = () => {{
+      if (document.getElementById("dp-title-edit-btn")) return true;
+      const candidates = document.querySelectorAll("body *");
+      for (const el of candidates) {{
+        if (el.children.length > 0 || el.tagName === "SCRIPT" || el.tagName === "STYLE") continue;
+        const txt = (el.textContent || "").trim();
+        if (!DEFAULT_TITLES.has(txt)) continue;
+
+        Object.assign(el.style, {{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "8px",
+          flexWrap: "wrap",
+        }});
+
+        let isEditing = false;
+
+        const textSpan = document.createElement("span");
+        textSpan.id = "dp-custom-title-text";
+        textSpan.textContent = CURRENT_TITLE;
+        Object.assign(textSpan.style, {{ lineHeight: "1.2" }});
+
+        const inputEl = document.createElement("input");
+        inputEl.id = "dp-custom-title-input";
+        inputEl.type = "text";
+        inputEl.value = CURRENT_TITLE;
+        Object.assign(inputEl.style, {{
+          display: "none",
+          background: "#0f1117",
+          color: "#f4d29b",
+          border: "1px solid #f4d29b",
+          borderRadius: "5px",
+          padding: "3px 8px",
+          fontSize: "inherit",
+          fontFamily: "inherit",
+          fontWeight: "inherit",
+          lineHeight: "1.2",
+          minWidth: "180px",
+          outline: "none",
+        }});
+
+        const editBtn = document.createElement("button");
+        editBtn.id = "dp-title-edit-btn";
+        editBtn.type = "button";
+        editBtn.textContent = "✏️ 제목 수정";
+        const styleIdle = () => Object.assign(editBtn.style, {{
+          padding: "3px 9px",
+          borderRadius: "5px",
+          border: "1px solid rgba(244, 210, 155, 0.45)",
+          background: "rgba(244, 210, 155, 0.12)",
+          color: "#f4d29b",
+          fontSize: "11px",
+          fontWeight: "700",
+          lineHeight: "1.2",
+          cursor: "pointer",
+        }});
+        const styleEditing = () => Object.assign(editBtn.style, {{
+          padding: "3px 10px",
+          borderRadius: "5px",
+          border: "1px solid #f4d29b",
+          background: "#f4d29b",
+          color: "#14171f",
+          fontSize: "11px",
+          fontWeight: "700",
+          lineHeight: "1.2",
+          cursor: "pointer",
+        }});
+        styleIdle();
+
+        function enterEdit() {{
+          isEditing = true;
+          textSpan.style.display = "none";
+          inputEl.value = CURRENT_TITLE;
+          inputEl.style.display = "inline-block";
+          editBtn.textContent = "수정 완료";
+          styleEditing();
+          inputEl.focus();
+          inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
+        }}
+
+        function exitEdit(revert = false) {{
+          isEditing = false;
+          if (revert) inputEl.value = CURRENT_TITLE;
+          textSpan.textContent = CURRENT_TITLE;
+          inputEl.style.display = "none";
+          textSpan.style.display = "inline";
+          editBtn.textContent = "✏️ 제목 수정";
+          styleIdle();
+        }}
+
+        async function saveTitle() {{
+          const trimmed = inputEl.value.trim();
+          editBtn.disabled = true;
+          try {{
+            const res = await fetch("/api/match-title", {{
+              method: "POST",
+              headers: {{ "Content-Type": "application/json" }},
+              body: JSON.stringify({{ run: runId, title: trimmed }}),
+            }});
+            if (!res.ok) throw new Error(await res.text());
+            const data = await res.json();
+            CURRENT_TITLE = data.title || CURRENT_TITLE;
+            exitEdit(false);
+          }} catch (e) {{
+            window.alert("제목 저장 실패: " + e.message);
+          }} finally {{
+            editBtn.disabled = false;
+          }}
+        }}
+
+        editBtn.onclick = (e) => {{
+          e.stopPropagation();
+          if (!isEditing) enterEdit();
+          else saveTitle();
+        }};
+
+        inputEl.addEventListener("keydown", (e) => {{
+          if (e.key === "Enter") {{ e.preventDefault(); saveTitle(); }}
+          else if (e.key === "Escape") {{ e.preventDefault(); if (!cancelModal.open) cancelModal.showModal(); }}
+        }});
+
+        document.addEventListener("mousedown", (e) => {{
+          if (!isEditing || cancelModal.open) return;
+          if (el.contains(e.target) || cancelModal.contains(e.target)) return;
+          e.preventDefault();
+          cancelModal.showModal();
+        }}, true);
+
+        cancelModal.querySelector("#dp-cancel-yes").onclick = () => {{
+          cancelModal.close();
+          exitEdit(true);
+        }};
+        cancelModal.querySelector("#dp-cancel-no").onclick = () => {{
+          cancelModal.close();
+          inputEl.focus();
+        }};
+
+        el.textContent = "";
+        el.appendChild(textSpan);
+        el.appendChild(inputEl);
+        el.appendChild(editBtn);
+        return true;
+      }}
+      return false;
+    }};
+
+    if (!tryPatch()) {{
+      const obs = new MutationObserver(() => {{ if (tryPatch()) obs.disconnect(); }});
+      obs.observe(document.body, {{ childList: true, subtree: true }});
+    }}
+  }}
+
+  function boot() {{
+    start();
+    mountSummaryUI();
+    mountTitleEditor();
+  }}
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+}})();
+"""
+    return script.encode("utf-8")
+
+
+HIDDEN_RUN_PREFIXES = (
+    "all-luna-16",
+    "all-sol-16",
+    "luna-8-terra-5-sol-3",
+)
+_case_catalog_lock = Lock()
+_case_catalog_cache: dict[Path, tuple[tuple[tuple[str, int, int, int, int], ...], list[dict]]] = {}
+
+
+def _is_hidden_run(rel_id: str) -> bool:
+    parts = rel_id.split("/")
+    folder = parts[1] if len(parts) >= 2 and parts[0] == "matches" else parts[0]
+    return any(folder.startswith(prefix) for prefix in HIDDEN_RUN_PREFIXES)
+
+
 def find_matches(root: Path) -> dict[str, Path]:
     logs = []
     if root.is_symlink():
@@ -53,6 +535,9 @@ def find_matches(root: Path) -> dict[str, Path]:
     for pattern in ("*/events.jsonl", "matches/*/events.jsonl", "matches/*/*/events.jsonl"):
         for log in root.glob(pattern):
             if any(path.is_symlink() for path in (log, *log.parents) if path != root and root in path.parents):
+                continue
+            rel_id = log.parent.relative_to(root).as_posix()
+            if _is_hidden_run(rel_id):
                 continue
             try:
                 if log.is_file():
@@ -92,7 +577,6 @@ def match_status(log: Path) -> str:
                 start = max(0, end - 4096)
                 stream.seek(start)
                 tail = stream.read(end - start) + tail
-                # Exclude a partial first row and the unfinished last row.
                 rows = tail.split(b"\n")[int(start > 0):-1]
                 if row := next((line for line in reversed(rows) if line.strip()), None):
                     event = json.loads(row)
@@ -119,7 +603,6 @@ def source_paths(root: Path, previous: object) -> tuple[Path, ...]:
 
 
 def exile_sources(root: Path, header: dict, logs, *, previous_exile: Path | None = None) -> list[Path]:
-    """Validate an exile roster against its campaign and optional predecessor."""
     game = canonical_game_title(header.get("game", ""))
     if game not in EXILE_GAMES or any(key in header for key in ("from_main", "from_prison")):
         raise ValueError("Expected an exile match with from_matches source links.")
@@ -185,9 +668,28 @@ def model_counts(header: dict) -> list[dict]:
 
 
 def case_catalog(root: Path) -> list[dict]:
+    found = find_matches(root)
+    fingerprint_items = []
+    for run_id, log in found.items():
+        try:
+            st = log.stat()
+            meta_p = log.parent / "match_meta.json"
+            snap_p = log.parent / "roster_names.json"
+            meta_mt = meta_p.stat().st_mtime_ns if meta_p.is_file() else 0
+            snap_mt = snap_p.stat().st_mtime_ns if snap_p.is_file() else 0
+            fingerprint_items.append((run_id, st.st_mtime_ns, st.st_size, meta_mt, snap_mt))
+        except OSError:
+            continue
+    fingerprint = tuple(fingerprint_items)
+
+    with _case_catalog_lock:
+        cached = _case_catalog_cache.get(root)
+        if cached is not None and cached[0] == fingerprint:
+            return cached[1]
+
     records = {}
     exile_records = {}
-    for run_id, log in find_matches(root).items():
+    for run_id, log in found.items():
         header = read_match_header(log)
         if header is None:
             continue
@@ -225,10 +727,41 @@ def case_catalog(root: Path) -> list[dict]:
         if parent is not None:
             children.setdefault(parent, []).append(run_id)
 
+    def _read_match_extras(run_id, header):
+        log_rec = records.get(run_id) or exile_records.get(run_id)
+        name_map = {}
+        custom_title = ""
+        if log_rec is not None:
+            log_dir = log_rec[0].parent
+            snap = log_dir / "roster_names.json"
+            if snap.is_file():
+                try:
+                    data = json.loads(snap.read_text(encoding="utf-8"))
+                    if isinstance(data, dict):
+                        name_map = {str(k): str(v) for k, v in data.items()}
+                except (OSError, ValueError):
+                    pass
+            meta = log_dir / "match_meta.json"
+            if meta.is_file():
+                try:
+                    mdata = json.loads(meta.read_text(encoding="utf-8"))
+                    if isinstance(mdata, dict):
+                        custom_title = str(mdata.get("title") or "").strip()
+                except (OSError, ValueError):
+                    pass
+        if not name_map:
+            name_map = _current_roster_name_map()
+        raw_players = header.get("players") or []
+        player_names = [name_map.get(p, p) for p in raw_players]
+        return player_names, custom_title
+
     def summary(run_id, header, status):
         counts = model_counts(header)
+        player_names, custom_title = _read_match_extras(run_id, header)
         match = {"id": run_id, "game": header["game"], "status": status,
-                 "model_counts": counts}
+                 "model_counts": counts, "player_names": player_names}
+        if custom_title:
+            match["custom_title"] = custom_title
         image_model = header.get("image_model")
         if (image_model and image_model != header.get("model") and not header.get("image_model_overrides")
                 and not any(group.get("provider") for group in counts)):
@@ -251,7 +784,7 @@ def case_catalog(root: Path) -> list[dict]:
 
     cases = []
     for run_id, (_, header, started_at, status) in sorted(records.items(), key=lambda item: item[1][2], reverse=True):
-        if header["game"].split(" · ", 1)[0] != CASE_STAGES[0] or status != "complete":
+        if header["game"].split(" · ", 1)[0] != CASE_STAGES[0]:
             continue
         model = header.get("model") if header.get("model_players") != [] else None
         cases.append({
@@ -275,18 +808,42 @@ def case_catalog(root: Path) -> list[dict]:
     for case in cases:
         if "exile_matches" in case:
             case["exile_matches"].sort(key=lambda match: EXILE_GAMES.index(match["game"]))
-    real = [case for case in cases if case["model"]]
-    linked = [case for case in real if len(case["matches"]) > 1]
-    selected = linked or real or cases
-    # Keep copied exports addressable, showing only their furthest continuation in the picker.
+
+    included_ids = {
+        match["id"]
+        for case in cases
+        for match in (*case.get("matches", ()), *case.get("exile_matches", ()))
+    }
+    for source_map, is_exile in ((records, False), (exile_records, True)):
+        for run_id, (_, header, started_at, status) in sorted(source_map.items(), key=lambda item: item[1][2], reverse=True):
+            if run_id in included_ids:
+                continue
+            model = header.get("model") if header.get("model_players") != [] else None
+            entry = summary(run_id, header, status)
+            cases.append({
+                "id": run_id, "started_at": started_at,
+                "matches": [] if is_exile else [entry],
+                **({"exile_matches": [entry]} if is_exile else {}),
+                "model": model,
+                **{key: header[key] for key in ("provider", "effort", "image_model", "model_overrides") if header.get(key)},
+            })
+
+    selected = cases
     seen = set()
     for case in sorted(selected, key=lambda case: (
             len(case["matches"]), sum(match["status"] == "complete" for match in case["matches"]),
             len(case.get("exile_matches", []))), reverse=True):
-        opening = sha256(records[case["id"]][0].read_bytes()).digest()
+        first_id = case["id"]
+        log_record = records.get(first_id) or exile_records.get(first_id)
+        if log_record is None:
+            continue
+        opening = sha256(log_record[0].read_bytes()).digest()
         if opening in seen:
             case["superseded"] = True
         seen.add(opening)
+
+    with _case_catalog_lock:
+        _case_catalog_cache[root] = (fingerprint, selected)
     return selected
 
 
@@ -317,7 +874,6 @@ def next_match(root: Path, logs: dict[str, Path], run_id: str) -> dict | None:
             continue
         if header["game"] in EXILE_GAMES:
             continue
-        # Later final games follow one match; a new main follows the prison source.
         previous = header.get("from_match") or header.get("from_prison") or header.get("from_main")
         if current in source_paths(root, previous):
             return {"id": candidate, "game": header["game"]}
@@ -360,7 +916,6 @@ def _symmetry_puzzles(seed, pack="broadcast"):
     return {puzzle["id"]: puzzle for puzzle in puzzles}
 
 
-# Keep only KO views, with a ceiling large enough for full-history replay polls.
 @lru_cache(maxsize=4096)
 def _korean_symmetry_image(seed, color, placements, original_id, common_scale=False, workbench=False, axis=None,
                            pack="broadcast"):
@@ -384,7 +939,6 @@ def _korean_symmetry_image(seed, color, placements, original_id, common_scale=Fa
                         render = lambda **kwargs: workbench_image(puzzle, placed, axis=axis, **kwargs)
                     else:
                         render = lambda **kwargs: board(puzzle, placed, detailed=True, **kwargs)
-            # Never substitute current geometry for a differently rendered archive.
             english = render()
             if english["id"] != original_id and color != "tutorial" and placements is None and not common_scale:
                 from games.exile_match.symmetry.workbench import measurement_atlas
@@ -452,7 +1006,6 @@ def _hidden_word_display_vectors():
 
 
 def _hidden_word_display_projection(rows):
-    """Normalize old local scores in the response, leaving recorded decisions intact."""
     events = [row for row in rows[1:] if row.get("type") == "event"]
     setup_event = next((event for event in events if event.get("msg_type") == "word_setup"), None)
     if setup_event is None:
@@ -467,7 +1020,6 @@ def _hidden_word_display_projection(rows):
     try:
         from games.hidden_word.vectors import normalized_score
 
-        # Loading and nearest-word search are shared across concurrent replay polls.
         with _hidden_word_display_lock:
             vectors = _hidden_word_display_vectors()
             if setup["scorer"] != vectors.metadata:
@@ -492,7 +1044,6 @@ def _hidden_word_display_projection(rows):
                 data.update(score_display="nearest_noun_99_9", score_ceiling=99.9)
                 projected[id(event)] = json.dumps(data, ensure_ascii=False)
     except (OSError, ValueError, RuntimeError, ImportError, KeyError):
-        # Historical/static replays remain readable without the local model.
         return {}
     setup.update(score_display="nearest_noun_99_9", score_ceiling=99.9, display_projection="raw_cosine_v1")
     projected[id(setup_event)] = json.dumps(setup, ensure_ascii=False)
@@ -509,7 +1060,6 @@ def _hidden_word_display_projection(rows):
 
 
 def read_match(log: Path, *, language: str = "ko") -> dict:
-    # The writer appends newline-terminated rows. Leave an in-flight row for the next poll.
     rows = [json.loads(line) for line in log.read_bytes().split(b"\n")[:-1] if line.strip()]
     if not rows:
         return {"steps": []}
@@ -617,7 +1167,8 @@ def main() -> None:
                     sources[path] = path.stat().st_mtime_ns
         if sources == built_sources and all((UI / asset).is_file() for asset, _ in ASSETS.values()):
             return
-        subprocess.run(["npm", "run", "build"], cwd=UI, check=True, timeout=30, stdout=subprocess.DEVNULL)
+        npm_bin = "npm.cmd" if sys.platform == "win32" else "npm"
+        subprocess.run([npm_bin, "run", "build"], cwd=UI, check=True, timeout=30, stdout=subprocess.DEVNULL)
         built_sources = sources
 
     class Handler(BaseHTTPRequestHandler):
@@ -627,7 +1178,24 @@ def main() -> None:
                 return
             url = urlsplit(self.path)
             try:
-                if url.path in ASSETS:
+                if url.path == "/roster":
+                    if not ROSTER_HTML.is_file():
+                        self.send_error(404, "web/roster.html not found")
+                        return
+                    self.respond(
+                        ROSTER_HTML.read_bytes(),
+                        "text/html; charset=utf-8",
+                        csp="default-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'",
+                    )
+                elif url.path == "/roster-names.js":
+                    run_id = parse_qs(url.query).get("run", [""])[0]
+                    self.respond(build_roster_names_js(run_id), "text/javascript; charset=utf-8")
+                elif url.path == "/api/roster":
+                    if not ROSTER_JSON.is_file():
+                        self.send_error(404, "games/roster.json not found")
+                        return
+                    self.respond_json(json.loads(ROSTER_JSON.read_text(encoding="utf-8")))
+                elif url.path in ASSETS:
                     name, mime = ASSETS[url.path]
                     with asset_lock:
                         if url.path == "/":
@@ -639,6 +1207,11 @@ def main() -> None:
                                                 "Check the server terminal, fix the build error, and refresh.")
                                 return
                         body = (UI / name).read_bytes()
+                    if url.path == "/":
+                        run_id = parse_qs(url.query).get("run", [""])[0]
+                        src_attr = f"/roster-names.js?run={quote(run_id, safe='')}" if run_id else "/roster-names.js"
+                        tag = f'<script src="{src_attr}" defer></script></body>'.encode("utf-8")
+                        body = body.replace(b"</body>", tag) if b"</body>" in body else body + tag
                     self.respond(body, mime)
                 elif url.path == "/api/runs":
                     self.respond_json(list(find_matches(PLAY_RESULTS)))
@@ -646,6 +1219,11 @@ def main() -> None:
                     self.respond_json(match_catalog(PLAY_RESULTS))
                 elif url.path == "/api/cases":
                     self.respond_json(case_catalog(PLAY_RESULTS))
+                elif url.path == "/api/summary":
+                    query = parse_qs(url.query)
+                    name = query.get("run", [""])[0]
+                    refresh = query.get("refresh", ["0"])[0] == "1"
+                    self.respond_json(get_match_summary(name, refresh=refresh))
                 elif url.path == "/api/match":
                     query = parse_qs(url.query)
                     name = query.get("run", [""])[0]
@@ -665,25 +1243,75 @@ def main() -> None:
             except (json.JSONDecodeError, KeyError, TypeError):
                 self.send_error(422, "Could not read the match log")
 
+        def do_POST(self) -> None:
+            if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+                self.send_error(403)
+                return
+            url = urlsplit(self.path)
+            if url.path == "/api/match-title":
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                    run_id = str(payload.get("run") or "").strip()
+                    title = str(payload.get("title") or "").strip()
+                    log = find_matches(PLAY_RESULTS).get(run_id)
+                    if log is None:
+                        self.send_error(404, "Match not found")
+                        return
+                    meta = log.parent / "match_meta.json"
+                    if title:
+                        meta.write_text(json.dumps({"title": title}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                    elif meta.is_file():
+                        meta.unlink()
+                    self.respond_json({"status": "saved", "title": _load_match_title(run_id)})
+                except (OSError, ValueError, KeyError, TypeError) as error:
+                    self.send_error(400, str(error))
+                return
+            if url.path != "/api/roster":
+                self.send_error(404)
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                lineup = payload.get("default_lineup")
+                if not isinstance(lineup, list) or len(lineup) != 16:
+                    self.send_error(400, "default_lineup must contain exactly 16 player IDs")
+                    return
+                data = json.loads(ROSTER_JSON.read_text(encoding="utf-8"))
+                players = data.get("players", {})
+                if any(pid not in players for pid in lineup) or len(set(lineup)) != 16:
+                    self.send_error(400, "Invalid or duplicate player IDs")
+                    return
+                data["default_lineup"] = lineup
+                if "match_title" in payload:
+                    data["next_match_title"] = str(payload.get("match_title") or "").strip()
+                ROSTER_JSON.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                self.respond_json({"status": "saved", "default_lineup": lineup, "next_match_title": data.get("next_match_title", "")})
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                self.send_error(400, str(error))
+
         def respond_json(self, data: object) -> None:
             self.respond(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), "application/json")
 
-        def respond(self, body: bytes, mime: str) -> None:
+        def respond(self, body: bytes, mime: str, *, csp: str | None = None) -> None:
             self.send_response(200)
             self.send_header("Content-Type", mime)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store" if mime == "application/json" else "no-cache")
-            self.send_header("Content-Security-Policy",
-                             "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'")
+            self.send_header(
+                "Content-Security-Policy",
+                csp or "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'",
+            )
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
 
         def log_message(self, format: str, *args) -> None:
-            pass  # Polls would otherwise bury the startup URL.
+            pass
 
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
-        print(f"데블스 플랜 웹  http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"데블스 플랜 웹        http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"64명 플레이어 선택 UI  http://127.0.0.1:{server.server_port}/roster", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

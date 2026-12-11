@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>데블스 플랜 3 · 게임 및 플레이어 선택</title>
+    <style>
+      :root {
+        --bg: #0f1117;
+        --panel: #171b24;
+        --card: #1d2230;
+        --border: #2c3347;
+        --accent: #f4d29b;
+        --accent-strong: #d4af37;
+        --accent-soft: rgba(244, 210, 155, 0.14);
+        --text: #eef1f7;
+        --muted: #98a2b3;
+        --ok: #34d399;
+        --warn: #f87171;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic",
+          sans-serif;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(15, 17, 23, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .title-group h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+      .title-group p {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      button,
+      a.btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button:hover,
+      a.btn:hover {
+        border-color: var(--accent);
+      }
+      button.primary {
+        background: var(--accent);
+        color: #14171f;
+        border-color: var(--accent);
+      }
+      button.primary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 20px;
+        padding: 20px 24px 40px;
+        max-width: 1460px;
+        margin: 0 auto;
+      }
+      @media (max-width: 1020px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .game-bar {
+        background: var(--panel);
+        border: 1px solid rgba(244, 210, 155, 0.35);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .game-bar-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        min-width: 260px;
+      }
+      .step-pill {
+        font-size: 11px;
+        font-weight: 700;
+        color: #14171f;
+        background: var(--accent);
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .game-bar select {
+        flex: 1;
+        min-width: 240px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .game-meta {
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .toolbar input,
+      .toolbar select {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .toolbar input {
+        flex: 1;
+        min-width: 220px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+        gap: 12px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 13px 14px;
+        cursor: pointer;
+        transition:
+          border-color 0.12s,
+          transform 0.12s,
+          background 0.12s;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card:hover {
+        transform: translateY(-1px);
+        border-color: #4b5575;
+      }
+      .card.selected {
+        border-color: var(--accent);
+        background: linear-gradient(180deg, var(--accent-soft), var(--card));
+      }
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+      }
+      .name {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #272e40;
+        color: var(--accent);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .archetype {
+        font-size: 12px;
+        color: #d0d7e6;
+        line-height: 1.4;
+        min-height: 32px;
+      }
+      .shows {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        font-size: 11px;
+        text-align: center;
+      }
+      .stat-box {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 2px;
+      }
+      .stat-box span {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .stat-box strong {
+        color: var(--text);
+        font-size: 12px;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .tag {
+        font-size: 10px;
+        background: #141821;
+        color: var(--muted);
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+      .sidebar {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        height: fit-content;
+        position: sticky;
+        top: 84px;
+      }
+      .sidebar h2 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .sidebar-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      .avg-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .slot-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 38vh;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .slot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+      .slot small {
+        color: var(--accent);
+        font-weight: 700;
+        margin-right: 6px;
+      }
+      .slot button {
+        padding: 2px 7px;
+        font-size: 11px;
+        border-radius: 5px;
+      }
+      .toast {
+        margin-top: 10px;
+        font-size: 12px;
+        min-height: 18px;
+        color: var(--ok);
+        line-height: 1.4;
+      }
+      .toast.err {
+        color: var(--warn);
+      }
+      .cmd-box {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+      .cmd-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .cmd-head strong {
+        font-size: 12px;
+        color: var(--accent);
+      }
+      .mode-tabs {
+        display: flex;
+        gap: 4px;
+      }
+      .mode-tabs button {
+        padding: 3px 8px;
+        font-size: 11px;
+        border-radius: 5px;
+      }
+      .mode-tabs button.active {
+        background: var(--accent);
+        color: #14171f;
+        border-color: var(--accent);
+      }
+      .cmd-code {
+        background: #0b0d13;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 10px;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 11px;
+        color: #d8e2f0;
+        white-space: pre-wrap;
+        word-break: break-all;
+        line-height: 1.45;
+        margin: 0 0 8px;
+      }
+      .cmd-copy {
+        width: 100%;
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="title-group">
+        <h1>데블스 플랜 3 · 게임 &amp; 플레이어 선택</h1>
+        <p>
+          먼저 플레이할 게임을 고른 뒤, 정원만큼 64인 후보군에서 플레이어를
+          선택하고 저장하세요.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/">← 리플레이 뷰어로</a>
+        <button id="btn-clear">초기화</button>
+        <button id="btn-random">남은 자리 무작위 채우기</button>
+        <button id="btn-save" class="primary" disabled>16명 저장하기</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main>
+        <section class="game-bar" aria-label="게임 선택">
+          <div class="game-bar-left">
+            <span class="step-pill">1단계 · 게임 선택</span>
+            <select id="game-select"></select>
+          </div>
+          <div id="game-meta" class="game-meta"></div>
+        </section>
+
+        <div class="toolbar">
+          <input
+            id="search"
+            type="text"
+            placeholder="이름, 출연작(지니어스/피의 게임 등), 태그로 검색..."
+          />
+          <select id="show-filter">
+            <option value="">전체 서바이벌</option>
+            <option value="더 지니어스">더 지니어스</option>
+            <option value="소사이어티 게임">소사이어티 게임</option>
+            <option value="데블스 플랜">데블스 플랜</option>
+            <option value="피의 게임">피의 게임</option>
+            <option value="더 타임 호텔">더 타임 호텔</option>
+            <option value="더 커뮤니티">더 커뮤니티</option>
+            <option value="베팅 온 팩트">베팅 온 팩트</option>
+            <option value="Life's Game">Life's Game</option>
+          </select>
+          <select id="sort-by">
+            <option value="default">기본 순서</option>
+            <option value="brain">두뇌(Brain) 높은 순</option>
+            <option value="politics">정치(Politics) 높은 순</option>
+            <option value="risk">승부수(Risk) 높은 순</option>
+            <option value="win_count">우승 횟수 순</option>
+          </select>
+        </div>
+        <div id="grid" class="grid"></div>
+      </main>
+
+      <aside class="sidebar">
+        <h2>
+          선택된 플레이어 <span id="count-badge" class="badge">0 / 16</span>
+        </h2>
+        <p id="sidebar-sub" class="sidebar-sub"></p>
+        <div id="avg-bar" class="avg-bar"></div>
+        <div id="slot-list" class="slot-list"></div>
+        <div id="toast" class="toast"></div>
+        <div style="margin-top: 12px">
+          <label
+            for="match-title"
+            style="
+              display: block;
+              font-size: 12px;
+              color: var(--accent);
+              font-weight: 700;
+              margin-bottom: 6px;
+            "
+          >
+            매치 이름 (선택)
+          </label>
+          <input
+            id="match-title"
+            type="text"
+            placeholder="예: 승부사 5인전 (비우면 날짜로 표시)"
+            style="
+              width: 100%;
+              background: var(--card);
+              border: 1px solid var(--border);
+              color: var(--text);
+              padding: 8px 10px;
+              border-radius: 8px;
+              font-size: 13px;
+            "
+          />
+        </div>
+        <div class="cmd-box">
+          <div class="cmd-head">
+            <strong>PowerShell 실행 명령어</strong>
+            <div class="mode-tabs">
+              <button id="mode-codex" class="active" type="button">
+                Codex AI
+              </button>
+              <button id="mode-script" type="button">스크립트</button>
+            </div>
+          </div>
+          <pre id="cmd-code" class="cmd-code"></pre>
+          <button id="btn-copy-cmd" class="cmd-copy" type="button">
+            명령어 복사
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      const GAMES = [
+        {
+          id: "all_season",
+          group: "전체 시즌",
+          label: "전체 시즌 (1일차 양자택일부터 이어하기)",
+          count: 16,
+          module: "games.either_or.full_match",
+          stage: "day1-main",
+          note: "16명 저장 후 1일차부터 순서대로 진행",
+        },
+        {
+          id: "either_or",
+          group: "메인 매치",
+          label: "1일차 메인 · 양자택일 (16명)",
+          count: 16,
+          module: "games.either_or.full_match",
+          stage: "day1-main",
+        },
+        {
+          id: "mystery_stock_market",
+          group: "메인 매치",
+          label: "2일차 메인 · 미스터리 거래소 (12명)",
+          count: 12,
+          module: "games.mystery_stock_market",
+          stage: "day2-main",
+        },
+        {
+          id: "gem_exchange",
+          group: "메인 매치",
+          label: "3일차 메인 · 보석 암시장 (9명)",
+          count: 9,
+          module: "games.gem_exchange",
+          stage: "day3-main",
+        },
+        {
+          id: "auction_bingo",
+          group: "메인 매치",
+          label: "4일차 메인 · 경매 빙고 (본선 7명 + 게스트 1명)",
+          count: 7,
+          module: "games.auction_bingo",
+          stage: "day4-main",
+          note: "게스트 G01 1명이 자동 합류해 총 8명으로 진행",
+        },
+        {
+          id: "hidden_word",
+          group: "메인 매치",
+          label: "5일차 메인 · 히든 워드 (6명)",
+          count: 6,
+          module: "games.hidden_word",
+          stage: "day5-main",
+        },
+        {
+          id: "hit_stay",
+          group: "메인 매치",
+          label: "6일차 메인 · HIT, STAY (5명)",
+          count: 5,
+          module: "games.hit_stay",
+          stage: "day6-main",
+        },
+        {
+          id: "heavy_13",
+          group: "감옥 매치",
+          label: "1일차 감옥 · 무거운 13 (7명)",
+          count: 7,
+          module: "games.heavy_13",
+          stage: "day1-prison",
+        },
+        {
+          id: "russian_roulette",
+          group: "감옥 매치",
+          label: "2일차 감옥 · 러시안 룰렛 (6명)",
+          count: 6,
+          module: "games.russian_roulette",
+          stage: "day2-prison",
+        },
+        {
+          id: "piggy_bank",
+          group: "감옥 매치",
+          label: "3일차 감옥 · 돼지 저금통 (4명)",
+          count: 4,
+          module: "games.piggy_bank",
+          stage: "day3-prison",
+        },
+        {
+          id: "wall_go",
+          group: "감옥 매치",
+          label: "4일차 감옥 · 벽바둑 2 (3명)",
+          count: 3,
+          module: "games.wall_go",
+          stage: "day4-prison",
+        },
+        {
+          id: "equation_tower",
+          group: "감옥 매치",
+          label: "5일차 감옥 · 수식의 탑 (3명)",
+          count: 3,
+          module: "games.equation_tower",
+          stage: "day5-prison",
+        },
+        {
+          id: "gradation",
+          group: "감옥 매치",
+          label: "6일차 감옥 · 그라데이션 (3명)",
+          count: 3,
+          module: "games.gradation",
+          stage: "day6-prison",
+        },
+        {
+          id: "exile1",
+          group: "유배지 매치",
+          label: "유배지 1 · 피스 퍼즐 (4명)",
+          count: 4,
+          module: "games.exile_match",
+          stage: "exile1",
+        },
+        {
+          id: "exile2",
+          group: "유배지 매치",
+          label: "유배지 2 · 달라진 그림 찾기 (4명)",
+          count: 4,
+          module: "games.exile_match.spot_difference",
+          stage: "exile2",
+        },
+        {
+          id: "exile3",
+          group: "유배지 매치",
+          label: "유배지 3 · 비밀 코드 (4명)",
+          count: 4,
+          module: "games.exile_match.secret_code",
+          stage: "exile3",
+        },
+        {
+          id: "exile4",
+          group: "유배지 매치",
+          label: "유배지 4 · 울타리 치기 (4명)",
+          count: 4,
+          module: "games.exile_match.loop_fence",
+          stage: "exile4",
+        },
+        {
+          id: "exile5",
+          group: "유배지 매치",
+          label: "유배지 5 · 대칭 퍼즐 (4명)",
+          count: 4,
+          module: "games.exile_match.symmetry",
+          stage: "exile5",
+        },
+        {
+          id: "exile6",
+          group: "유배지 매치",
+          label: "유배지 6 · 만국기 (4명)",
+          count: 4,
+          module: "games.exile_match.flags",
+          stage: "exile6",
+        },
+        {
+          id: "exile7",
+          group: "유배지 매치",
+          label: "유배지 7 · 네모 세기 (4명)",
+          count: 4,
+          module: "games.exile_match.rectangle_race",
+          stage: "exile7",
+        },
+        {
+          id: "exile8",
+          group: "유배지 매치",
+          label: "유배지 8 · 포인트 오목 (2명)",
+          count: 2,
+          module: "games.exile_match.point_gomoku",
+          stage: "exile8",
+        },
+        {
+          id: "card_janggi",
+          group: "결승전",
+          label: "7일차 결승 1 · 카드 장기 (2명)",
+          count: 2,
+          module: "games.final_match.card_janggi",
+          stage: "final1",
+        },
+        {
+          id: "color_link",
+          group: "결승전",
+          label: "7일차 결승 2 · 컬러 링크 (2명)",
+          count: 2,
+          module: "games.final_match.color_link",
+          stage: "final2",
+        },
+        {
+          id: "equation",
+          group: "결승전",
+          label: "7일차 결승 3 · 수식 신호등 (2명)",
+          count: 2,
+          module: "games.final_match.equation",
+          stage: "final3",
+        },
+      ];
+
+      let allPlayers = {};
+      let playerOrder = [];
+      let savedLineup = [];
+      let selected = [];
+      let currentGame = GAMES[0];
+      let runMode = "codex";
+
+      const gameSelectEl = document.getElementById("game-select");
+      const gameMetaEl = document.getElementById("game-meta");
+      const sidebarSubEl = document.getElementById("sidebar-sub");
+      const gridEl = document.getElementById("grid");
+      const slotListEl = document.getElementById("slot-list");
+      const countBadgeEl = document.getElementById("count-badge");
+      const avgBarEl = document.getElementById("avg-bar");
+      const toastEl = document.getElementById("toast");
+      const saveBtn = document.getElementById("btn-save");
+      const searchEl = document.getElementById("search");
+      const showFilterEl = document.getElementById("show-filter");
+      const sortByEl = document.getElementById("sort-by");
+      const cmdCodeEl = document.getElementById("cmd-code");
+      const modeCodexBtn = document.getElementById("mode-codex");
+      const modeScriptBtn = document.getElementById("mode-script");
+
+      function initGameSelect() {
+        const groups = [
+          "전체 시즌",
+          "메인 매치",
+          "감옥 매치",
+          "유배지 매치",
+          "결승전",
+        ];
+        for (const grp of groups) {
+          const optgroup = document.createElement("optgroup");
+          optgroup.label = grp;
+          GAMES.filter((g) => g.group === grp).forEach((g) => {
+            const opt = document.createElement("option");
+            opt.value = g.id;
+            opt.textContent = g.label;
+            optgroup.appendChild(opt);
+          });
+          gameSelectEl.appendChild(optgroup);
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const qGame = params.get("game");
+        const found = GAMES.find((g) => g.id === qGame);
+        if (found) currentGame = found;
+        gameSelectEl.value = currentGame.id;
+      }
+
+      function setToast(msg, isErr = false) {
+        toastEl.textContent = msg;
+        toastEl.className = isErr ? "toast err" : "toast";
+      }
+
+      function togglePlayer(pid) {
+        const idx = selected.indexOf(pid);
+        if (idx >= 0) {
+          selected.splice(idx, 1);
+        } else {
+          if (selected.length >= currentGame.count) {
+            setToast(
+              `이미 정원(${currentGame.count}명)이 채워졌습니다. 다른 플레이어를 먼저 해제하세요.`,
+              true,
+            );
+            return;
+          }
+          selected.push(pid);
+        }
+        setToast("");
+        render();
+      }
+
+      function buildCommand() {
+        const prefix = runMode === "codex" ? "codex" : "script";
+        const runName = `${prefix}-${currentGame.id.replace(/_/g, "-")}-1`;
+        const outPath = `play_results/matches/${runName}/${currentGame.stage}/events.jsonl`;
+        if (runMode === "codex") {
+          return `$env:DEVILS_PLAN_CODEX_TIMEOUT_SECONDS=600\npython -m ${currentGame.module} --provider codex --model gpt-6-luna --effort low --image-model gpt-6.1-terra --no-allow-review --output ${outPath}`;
+        }
+        return `python -m ${currentGame.module} --output ${outPath}`;
+      }
+
+      function renderGrid() {
+        const kw = searchEl.value.trim().toLowerCase();
+        const showKw = showFilterEl.value;
+        const sortBy = sortByEl.value;
+
+        let ids = playerOrder.filter((pid) => {
+          const p = allPlayers[pid];
+          const showsStr = (p.shows || []).join(" ");
+          if (showKw && !showsStr.includes(showKw)) return false;
+          if (!kw) return true;
+          const hay = [
+            pid,
+            p.display_name,
+            p.archetype,
+            showsStr,
+            (p.tags || []).join(" "),
+          ]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(kw);
+        });
+
+        if (sortBy === "win_count") {
+          ids.sort(
+            (a, b) =>
+              (allPlayers[b].win_count || 0) - (allPlayers[a].win_count || 0),
+          );
+        } else if (sortBy !== "default") {
+          ids.sort(
+            (a, b) =>
+              ((allPlayers[b].stats || {})[sortBy] || 0) -
+              ((allPlayers[a].stats || {})[sortBy] || 0),
+          );
+        }
+
+        gridEl.innerHTML = "";
+        for (const pid of ids) {
+          const p = allPlayers[pid];
+          const slotIdx = selected.indexOf(pid);
+          const s = p.stats || {};
+          const card = document.createElement("div");
+          card.className = slotIdx >= 0 ? "card selected" : "card";
+          card.onclick = () => togglePlayer(pid);
+          card.innerHTML = `
+          <div class="card-top">
+            <span class="name">${p.display_name}</span>
+            <span class="badge">${slotIdx >= 0 ? `P${String(slotIdx + 1).padStart(2, "0")}` : p.win_count ? `우승 ${p.win_count}` : "후보"}</span>
+          </div>
+          <div class="archetype">${p.archetype || ""}</div>
+          <div class="shows">${(p.shows || []).join(" · ")}</div>
+          <div class="stats">
+            <div class="stat-box"><span>두뇌</span><strong>${s.brain ?? "-"}</strong></div>
+            <div class="stat-box"><span>정치</span><strong>${s.politics ?? "-"}</strong></div>
+            <div class="stat-box"><span>승부</span><strong>${s.risk ?? "-"}</strong></div>
+            <div class="stat-box"><span>의리</span><strong>${s.loyalty ?? "-"}</strong></div>
+          </div>
+          <div class="tags">${(p.tags || [])
+            .slice(0, 4)
+            .map((t) => `<span class="tag">#${t}</span>`)
+            .join("")}</div>
+        `;
+          gridEl.appendChild(card);
+        }
+      }
+
+      function renderSidebar() {
+        const target = currentGame.count;
+        gameMetaEl.textContent =
+          currentGame.note ||
+          `선택 정원: ${target}명 (P01~P${String(target).padStart(2, "0")})`;
+        sidebarSubEl.textContent = `${currentGame.label}`;
+        countBadgeEl.textContent = `${selected.length} / ${target}`;
+        saveBtn.textContent = `${target}명 저장하기`;
+        saveBtn.disabled = selected.length !== target;
+
+        const keys = [
+          ["brain", "두뇌"],
+          ["politics", "정치"],
+          ["risk", "승부"],
+          ["loyalty", "의리"],
+        ];
+        avgBarEl.innerHTML = keys
+          .map(([k, label]) => {
+            if (!selected.length)
+              return `<div class="stat-box"><span>${label}</span><strong>-</strong></div>`;
+            const avg =
+              selected.reduce(
+                (acc, pid) => acc + ((allPlayers[pid].stats || {})[k] || 0),
+                0,
+              ) / selected.length;
+            return `<div class="stat-box"><span>${label}</span><strong>${avg.toFixed(1)}</strong></div>`;
+          })
+          .join("");
+
+        slotListEl.innerHTML = "";
+        selected.forEach((pid, idx) => {
+          const p = allPlayers[pid];
+          const row = document.createElement("div");
+          row.className = "slot";
+          row.innerHTML = `<span><small>P${String(idx + 1).padStart(2, "0")}</small>${p.display_name}</span>`;
+          const rm = document.createElement("button");
+          rm.textContent = "제외";
+          rm.onclick = () => togglePlayer(pid);
+          row.appendChild(rm);
+          slotListEl.appendChild(row);
+        });
+
+        cmdCodeEl.textContent = buildCommand();
+        modeCodexBtn.className = runMode === "codex" ? "active" : "";
+        modeScriptBtn.className = runMode === "script" ? "active" : "";
+      }
+
+      function render() {
+        renderGrid();
+        renderSidebar();
+      }
+
+      gameSelectEl.onchange = () => {
+        const next = GAMES.find((g) => g.id === gameSelectEl.value) || GAMES[0];
+        currentGame = next;
+        const url = new URL(window.location.href);
+        if (currentGame.id === "all_season") url.searchParams.delete("game");
+        else url.searchParams.set("game", currentGame.id);
+        window.history.replaceState({}, "", url);
+
+        if (selected.length > currentGame.count) {
+          selected = selected.slice(0, currentGame.count);
+          setToast(
+            `게임 변경: 선택 정원이 ${currentGame.count}명으로 조정되었습니다.`,
+          );
+        } else {
+          setToast(
+            `'${currentGame.label}' 기준으로 ${currentGame.count}명을 선택하세요.`,
+          );
+        }
+        render();
+      };
+
+      document.getElementById("btn-clear").onclick = () => {
+        selected = [];
+        setToast("선택을 초기화했습니다.");
+        render();
+      };
+
+      document.getElementById("btn-random").onclick = () => {
+        const remaining = playerOrder.filter((pid) => !selected.includes(pid));
+        while (selected.length < currentGame.count && remaining.length > 0) {
+          const i = Math.floor(Math.random() * remaining.length);
+          selected.push(remaining.splice(i, 1)[0]);
+        }
+        setToast(`남은 자리를 무작위로 채웠습니다 (${currentGame.count}명).`);
+        render();
+      };
+
+      modeCodexBtn.onclick = () => {
+        runMode = "codex";
+        renderSidebar();
+      };
+      modeScriptBtn.onclick = () => {
+        runMode = "script";
+        renderSidebar();
+      };
+
+      document.getElementById("btn-copy-cmd").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(buildCommand());
+          setToast("PowerShell 명령어를 복사했습니다!");
+        } catch {
+          setToast(
+            "클립보드 복사 실패 — 명령어 박스를 직접 드래그해 복사하세요.",
+            true,
+          );
+        }
+      };
+
+      saveBtn.onclick = async () => {
+        try {
+          const fullLineup = [...selected];
+          for (const pid of [...savedLineup, ...playerOrder]) {
+            if (fullLineup.length >= 16) break;
+            if (!fullLineup.includes(pid)) fullLineup.push(pid);
+          }
+          const res = await fetch("/api/roster", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              default_lineup: fullLineup,
+              match_title: matchTitle,
+            }),
+          });
+          if (!res.ok) throw new Error(await res.text());
+          savedLineup = fullLineup;
+          setToast(
+            `저장 완료! 선택한 ${currentGame.count}명이 P01~P${String(currentGame.count).padStart(2, "0")}에 반영되었습니다. 아래 PowerShell 명령어로 바로 실행할 수 있습니다.`,
+          );
+        } catch (e) {
+          setToast("저장 실패: " + e.message, true);
+        }
+      };
+
+      searchEl.oninput = renderGrid;
+      showFilterEl.onchange = renderGrid;
+      sortByEl.onchange = renderGrid;
+
+      initGameSelect();
+      fetch("/api/roster")
+        .then((r) => r.json())
+        .then((data) => {
+          allPlayers = data.players || {};
+          playerOrder = Object.keys(allPlayers);
+          savedLineup = (data.default_lineup || [])
+            .filter((pid) => pid in allPlayers)
+            .slice(0, 16);
+          selected = savedLineup.slice(0, currentGame.count);
+          const titleEl = document.getElementById("match-title");
+          if (titleEl) titleEl.value = data.next_match_title || "";
+          render();
+        })
+        .catch((err) => setToast("후보군 불러오기 실패: " + err.message, true));
+    </script>
+  </body>
+</html>
